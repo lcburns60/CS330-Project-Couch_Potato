@@ -1,12 +1,19 @@
-import React from 'react';
+import { Routes, Route, Link } from "react-router-dom";
 
-function App() {
-  return (
-    <div>
-      <h1>CS330 Project Baseline</h1>
-      <p>Your Vite + React app is running correctly!</p>
-    </div>
+import AccountPage from "./pages/account";
+import ReviewPage from "./pages/review";
+
+export default function App() {
+    return (
+        <div>
+            <nav>
+                <Link to="/account">Account</Link>{" | "}
+                <Link to="/show/buffy-the-vampire-slayer/reviews">Reviews</Link>{" | "}
+            </nav>
+            <Routes>
+                <Route path="/account" element={<AccountPage/>} />
+                <Route path="/show/buffy-the-vampire-slayer/reviews" element={<ReviewPage/>}/>
+            </Routes>
+       </div>
   );
 }
-
-export default App;
