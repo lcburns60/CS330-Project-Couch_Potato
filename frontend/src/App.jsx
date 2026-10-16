@@ -2,6 +2,7 @@ import { Routes, Route, Link } from "react-router-dom";
 
 import AccountPage from "./pages/account";
 import ReviewPage from "./pages/review";
+import ProfilePage from "./pages/profile";
 
 export default function App() {
     return (
@@ -9,10 +10,12 @@ export default function App() {
             <nav>
                 <Link to="/account">Account</Link>{" | "}
                 <Link to="/show/buffy-the-vampire-slayer/reviews">Reviews</Link>{" | "}
+                <Link to="/profile/bobbyhill">Your Profile</Link>{" | "}
             </nav>
             <Routes>
                 <Route path="/account" element={<AccountPage/>} />
                 <Route path="/show/buffy-the-vampire-slayer/reviews" element={<ReviewPage/>}/>
+                <Route path="/profile/bobbyhill" element={<ProfilePage/>}/>
             </Routes>
        </div>
   );
