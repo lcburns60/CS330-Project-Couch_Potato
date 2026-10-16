@@ -4,6 +4,7 @@ import AccountPage from "./pages/account";
 import ReviewPage from "./pages/review";
 import ProfilePage from "./pages/profile";
 import SearchPage from "./pages/search";
+import HomePage from "./pages/home"
 import PageHeader from "./pages/header"
 
 export default function App() {
@@ -14,6 +15,7 @@ export default function App() {
             </nav>
             <PageHeader />
             <Routes>
+                <Route path="/" element={<HomePage/>}/>
                 <Route path="/account" element={<AccountPage/>} />
                 <Route path="/show/buffy-the-vampire-slayer/reviews" element={<ReviewPage/>}/>
                 <Route path="/profile/bobbyhill" element={<ProfilePage/>}/>

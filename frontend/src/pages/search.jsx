@@ -1,5 +1,7 @@
 import React from 'react';
 
+import MediaCards from './mediacards';
+
 export default function SearchPage() {
 return (
 <main>
@@ -28,25 +30,8 @@ return (
 </div>
 </section>
 <div class="content">
-<section class="row" aria-labelledby="top-searches-title">
-<h2 class="row__title" id="top-searches-title">Top Searches</h2>
-<ul class="card-row">
-<li class="card"></li>
-<li class="card"></li>
-<li class="card"></li>
-<li class="card"></li>
-<li class="card"></li>
-</ul>
-</section><section class="row" aria-labelledby="next-watch-title">
-<h2 class="row__title" id="next-watch-title">Your Next Watch</h2>
-<ul class="card-row">
-<li class="card"></li>
-<li class="card"></li>
-<li class="card"></li>
-<li class="card"></li>
-<li class="card"></li>
-</ul>
-</section>
+<MediaCards sectionTitle={"Recent Searches"}/>
+<MediaCards sectionTitle={"Watch Next"}/>
 </div>
 </main>
 );
