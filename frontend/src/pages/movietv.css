@@ -1,0 +1,373 @@
+
+.movie-tv-page {
+    min-height: 100vh;
+    background: #f5f7fa;
+    color: #111;
+    font-family: Arial, sans-serif;
+}
+
+.movie-tv-layout {
+    width: min(1150px, 96%);
+    min-height: 525px;
+    margin: 14px auto 40px;
+    padding: 14px 22px 4px;
+    display: grid;
+    grid-template-columns: 23% 34% 1fr;
+    gap: 30px;
+    box-sizing: border-box;
+    border: 1px solid #ccc;
+    background: #f7f7f7;
+}
+
+/* Poster column */
+
+.movie-poster-column {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.movie-poster {
+    width: 100%;
+    height: 308px;
+    flex-shrink: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #d8d8d8;
+    border: 1px solid #888;
+    box-sizing: border-box;
+    font-family: Georgia, serif;
+    font-size: 22px;
+}
+
+.movie-title {
+    margin: 12px 0 26px;
+    text-align: center;
+    font-family: Georgia, serif;
+    font-size: 21px;
+    text-decoration: underline;
+    color: #685b50;
+}
+
+.movie-action {
+    display: grid;
+    grid-template-columns: 64px 1fr;
+    gap: 16px;
+    align-items: center;
+    margin: 0 10px 12px;
+}
+
+.movie-action p {
+    margin: 0;
+    color: #514d71;
+    font-family: Georgia, serif;
+    font-size: 12px;
+    line-height: 1.35;
+}
+
+.round-action {
+    width: 64px;
+    height: 62px;
+    border: 2px solid #666;
+    background: #fff;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.round-action > span {
+    width: 50px;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #080808;
+    color: white;
+    font-size: 42px;
+    line-height: 1;
+}
+
+.round-action.selected > span {
+    background: #625b28;
+}
+
+.bookmark-symbol {
+    transform: rotate(180deg);
+}
+
+.clock-symbol {
+    font-size: 46px !important;
+}
+
+/* Movie information */
+
+.movie-info-column {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.movie-info {
+    flex: 1;
+    min-height: 0;
+    border: 1px solid #222;
+    padding: 10px 12px;
+    box-sizing: border-box;
+}
+
+.movie-info h1 {
+    margin: 0 0 25px;
+    color: #695b50;
+    font-family: Georgia, serif;
+    font-size: 29px;
+    text-align: center;
+}
+
+.movie-info p {
+    margin: 0 0 23px;
+    color: #6c5b50;
+    font-family: Georgia, serif;
+    font-size: 18px;
+    font-style: italic;
+}
+
+.more-like-button {
+    min-height: 39px;
+    margin-top: 12px;
+    border: 1px solid #777;
+    border-radius: 9px;
+    background: #d9d9d9;
+    font-family: Georgia, serif;
+    font-size: 22px;
+    cursor: pointer;
+}
+
+/* Reviews */
+
+.movie-reviews-column {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.reviews-list {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.review-card {
+    min-height: 156px;
+    padding: 12px 14px;
+    box-sizing: border-box;
+    border: 1px solid #555;
+    border-radius: 28px;
+    background: #d8d8d8;
+    overflow-wrap: anywhere;
+}
+
+.review-card.featured-review {
+    min-height: 156px;
+    padding: 10px;
+}
+
+.review-user {
+    display: grid;
+    grid-template-columns: 60px minmax(75px, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+}
+
+.review-avatar {
+    width: 60px;
+    height: 60px;
+    border: 1px solid #777;
+    background: white;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    line-height: 0.65;
+}
+
+.review-user-details {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 12px;
+}
+
+.review-stars {
+    color: #ffff00;
+    font-size: 21px;
+    white-space: nowrap;
+    -webkit-text-stroke: 0.6px black;
+}
+
+.review-user h3 {
+    margin: 0;
+    font-size: 18px;
+    font-style: italic;
+    text-align: center;
+}
+
+.review-date {
+    margin: 8px 0;
+    font-size: 10px;
+    text-align: center;
+}
+
+.review-text {
+    margin: 8px 8px 0;
+    font-size: 13px;
+    line-height: 1.25;
+}
+
+.simple-review-title {
+    margin: 0;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: Georgia, serif;
+    font-size: 22px;
+    font-weight: normal;
+    text-align: center;
+}
+
+.review-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-top: 3px;
+}
+
+.review-controls button {
+    min-width: 0;
+    min-height: 39px;
+    padding: 4px 8px;
+    border: 1px solid #777;
+    border-radius: 9px;
+    background: #d9d9d9;
+    font-family: Georgia, serif;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+.more-like-button:hover,
+.review-controls button:hover,
+.review-form button:hover {
+    background: #c5c5c5;
+}
+
+/* Review form and status */
+
+.review-form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 12px 0;
+    padding: 14px;
+    border: 1px solid #aaa;
+    border-radius: 10px;
+    background: white;
+}
+
+.review-form h3 {
+    margin: 0 0 5px;
+}
+
+.review-form input,
+.review-form select,
+.review-form textarea {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid #999;
+    border-radius: 5px;
+    box-sizing: border-box;
+    font: inherit;
+}
+
+.review-form button {
+    padding: 8px;
+    border: 1px solid #777;
+    border-radius: 6px;
+    background: #ddd;
+    cursor: pointer;
+}
+
+.movie-status {
+    margin: 8px 0;
+    color: #333;
+    font-size: 13px;
+}
+
+.movie-tv-footer {
+    padding: 12px;
+    background: #edf0f5;
+    font-size: 14px;
+}
+
+/* Smaller screens */
+
+@media (max-width: 900px) {
+    .movie-tv-layout {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+        gap: 18px;
+    }
+
+    .movie-reviews-column {
+        grid-column: 1 / -1;
+    }
+
+    .movie-info {
+        min-height: 308px;
+    }
+
+    .review-user {
+        grid-template-columns: 60px 1fr;
+    }
+
+    .review-user h3 {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 550px) {
+    .movie-tv-layout {
+        grid-template-columns: 1fr;
+        width: 100%;
+        padding: 12px;
+    }
+
+    .movie-poster {
+        height: 300px;
+    }
+
+    .movie-info {
+        min-height: 300px;
+    }
+
+    .movie-reviews-column {
+        grid-column: auto;
+    }
+
+    .review-user {
+        grid-template-columns: 55px 1fr;
+    }
+
+    .review-avatar {
+        width: 52px;
+        height: 52px;
+    }
+
+    .review-user h3 {
+        grid-column: 1 / -1;
+    }
+}

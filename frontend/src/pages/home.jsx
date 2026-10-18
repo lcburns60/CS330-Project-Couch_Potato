@@ -1,6 +1,8 @@
 import React from 'react';
 
 import MediaCards from './mediacards';
+import {Link} from "react-router-dom";
+import "./home.css";
 
 export default function HomePage() {
 return (
@@ -11,13 +13,11 @@ return (
 <button class="filter-btn" type="button" aria-label="Filters">
 <svg class="icon" aria-hidden="true"><use href="#icon-sliders"/></svg>
 </button>
-<div class="category-tabs" role="group" aria-label="Categories">
-<button type="button" aria-pressed="false">Movies</button>
-<button type="button" aria-pressed="false">TV</button>
-<button type="button" aria-pressed="false">Streaming Services</button>
-<button type="button" aria-pressed="false">New &amp; Popular</button>
-<button type="button" aria-pressed="false">Comedy</button>
-<button type="button" aria-pressed="false">Horror</button>
+<div className="category-tabs" role="group" aria-label="Categories">
+    <Link to="/movie-tv">Movies</Link>
+    <Link to="/movie-tv">TV</Link><button type="button" aria-pressed="false">Streaming Services</button>
+    <button type="button" aria-pressed="false">New &amp; Popular</button>
+    <button type="button" aria-pressed="false">Comedy</button><button type="button" aria-pressed="false">Horror</button>
 </div>
 </section>
 <div class="content">

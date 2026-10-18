@@ -1,0 +1,115 @@
+    /* ---------- Design tokens (edit these first) ---------- */
+    :root {
+      --landing-color-bg: #ffffff;
+      --landing-color-blue: #3b78dc;
+      --landing-color-gold: #e8b84f;
+      --landing-color-text: #555555;
+      --landing-color-btn-bg: #f2f2f2;
+      --landing-color-btn-border: #000000;
+
+      --landing-font-logo: "Lobster", cursive;
+      --landing-font-body: "Cormorant Garamond", Georgia, serif;
+
+      --landing-btn-width: 254px;
+      --landing-btn-height: 115px;
+      --landing-btn-radius: 22px;
+    }
+
+
+    /* ---------- Layout ---------- */
+    .landing, .landing * { box-sizing: border-box; }
+
+    .landing {
+      min-height: 100vh;
+      width: 100%;
+      background: var(--landing-color-bg);
+      font-family: var(--landing-font-body);
+      color: var(--landing-color-text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 40px;
+      padding: 24px;
+      text-align: center;
+    }
+
+
+    /* ---------- Logo ---------- */
+    .logo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .logoText {
+      font-family: var(--landing-font-logo);
+      font-size: clamp(64px, 11vw, 120px);
+      line-height: 1;
+      margin: 0;
+      font-weight: 400;
+    }
+
+    .couch  { color: var(--landing-color-blue); }
+    .potato { color: var(--landing-color-gold); }
+
+    .logoIcon {
+      width: clamp(80px, 11vw, 140px);
+      height: auto;
+    }
+
+    /* ---------- Tagline ---------- */
+    .tagline {
+      font-family: var(--landing-font-body);
+      font-size: clamp(20px, 2.6vw, 30px);
+      font-style: italic;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    /* ---------- Buttons ---------- */
+    .actions {
+      display: flex;
+      flex-direction: row;
+      justify-content: center;
+      align-items: center;
+      gap: clamp(40px, 12vw, 230px);
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      width: var(--landing-btn-width);
+      height: var(--landing-btn-height);
+      background: var(--landing-color-btn-bg);
+      border: 1px solid var(--landing-color-btn-border);
+      border-radius: var(--landing-btn-radius);
+      font-family: var(--landing-font-body);
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--landing-color-text);
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn:hover  { background: #e6e6e6; }
+    .btn:active { transform: scale(0.98); }
+    .btn:focus-visible {
+      outline: 3px solid var(--landing-color-blue);
+      outline-offset: 3px;
+    }
+
+    /* ---------- Small screens ---------- */
+    @media (max-width: 600px) {
+      :root {
+        --landing-btn-width: 200px;
+        --landing-btn-height: 80px;
+      }
+      .btn { font-size: 26px; }
+      .actions { gap: 20px; }
+    }

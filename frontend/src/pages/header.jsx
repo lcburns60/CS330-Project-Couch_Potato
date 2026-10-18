@@ -10,7 +10,7 @@ export default function PageHeader() {
                 <nav class="main-nav" aria-label="Main">
                     <ul>
                         <li>
-                            <Link class="nav-btn" to="/">
+                            <Link class="nav-btn" to="/home">
                                 <svg class="icon"><use href="#icon-home"/><title>Home</title></svg>
                             </Link>
                         </li>
