@@ -6,35 +6,36 @@ export default function PageHeader() {
     return (
         <header class="site-header">
             <div class="site-header__left">
-                <Link class="logo" to="/" aria-label="Home">Logo</Link>
+                <span class="logo">Logo</span>
                 <nav class="main-nav" aria-label="Main">
-                    <nav>
-                        <Link to="/show/buffy-the-vampire-slayer/reviews">Reviews</Link>{" | "}
-                    </nav>
                     <ul>
                         <li>
-                            <Link class="nav-btn" to="/" aria-label="Home">
-                                <svg class="icon" aria-hidden="true"><use href="#icon-home"/></svg>
+                            <Link class="nav-btn" to="/">
+                                <svg class="icon"><use href="#icon-home"/><title>Home</title></svg>
                             </Link>
                         </li>
                         <li>
-                            <Link class="nav-btn" to="/profile/bobbyhill" aria-label="Profile">
-                                <svg class="icon" aria-hidden="true"><use href="#icon-person"/></svg>
+                            <Link class="nav-btn" to="/profile/bobbyhill">
+                                <svg class="icon"><use href="#icon-person"/><title>Profile</title></svg>
                             </Link>
                         </li>
                         <li>
-                            <Link class="nav-btn nav-btn--circle" to="#" aria-label="Saved">
-                                <svg class="icon" aria-hidden="true"><use href="#icon-bookmark"/></svg>
+                            <Link class="nav-btn nav-btn--circle" to="/profile/bobbyhill/library">
+                                <svg class="icon"><use href="#icon-bookmark"/><title>Saved</title></svg>
                             </Link>
                         </li>
                         <li>
-                            <Link class="nav-btn" to="/search" aria-label="Search" aria-current="page">
-                                <svg class="icon" aria-hidden="true"><use href="#icon-search"/></svg>
+                            <Link class="nav-btn" to="/search">
+                                <svg class="icon"><use href="#icon-search"/><title>Search</title></svg>
                             </Link>
+                        </li>
+                        <li>
+                            <Link to="/show/buffy-the-vampire-slayer/reviews">Reviews</Link>
                         </li>
                     </ul>
                 </nav>
-                <svg width="0" height="0" aria-hidden="true" focusable="false">
+                <span hidden>
+                <svg>
                     <symbol id="icon-home" viewBox="0 0 24 24">
                         <path d="M12 2 1 12h3v10h6v-6h4v6h6V12h3z"/>
                     </symbol>
@@ -57,8 +58,9 @@ export default function PageHeader() {
                             <circle cx="17" cy="12" r="2.2" fill="#fff"/>
                             <circle cx="10" cy="19" r="2.2" fill="#fff"/>
                         </g>
-                    </symbol>
-                </svg>
+                        </symbol>
+                    </svg>
+                </span>
             </div>
             <Link class="profile-icon" to="/account" aria-label="Account">Icon</Link>
         </header>
