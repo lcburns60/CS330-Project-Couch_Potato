@@ -1,0 +1,188 @@
+/* Spectral serif font, matches the mockup */
+@import url('https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,700;1,700&display=swap');
+
+/* everything is scoped under .account-page */
+.account-page {
+  max-width: 1150px;
+  margin: 0 auto;
+  padding: 36px 24px 40px;
+  display: grid;
+  grid-template-columns: 1fr 480px;   /* profile left, scroll right */
+  gap: 40px;
+  color: #111;
+  font-family: 'Spectral', Georgia, serif;
+}
+
+/* gray rounded buttons (also styles the + Post link) */
+.account-page .btn {
+  background: #d9d9d9;
+  border: 1px solid #555;
+  border-radius: 10px;
+  padding: 10px 22px;
+  font: inherit;
+  font-size: 1.5rem;
+  color: #111;
+  text-decoration: none;
+  text-align: center;
+  cursor: pointer;
+}
+.account-page .btn:hover { background: #cfcfcf; }
+.account-page .btn.wide { align-self: flex-start; margin-top: 30px; }
+
+/* ---------- profile column ---------- */
+.account-page .profile { display: flex; flex-direction: column; }
+.account-page .profile-top { display: flex; gap: 28px; align-items: flex-start; }
+
+.account-page .avatar {
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+  background: #d9d9d9;
+  border: 3px solid #555;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.account-page .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.account-page .profile-info h1 { font-size: 2.3rem; font-weight: 400; margin: 0 0 18px; }
+.account-page .name-input {
+  font: inherit;
+  font-size: 2rem;
+  background: #d9d9d9;
+  border: 2px solid #555;
+  padding: 4px 8px;
+  margin-bottom: 18px;
+}
+.account-page .btn-row { display: flex; gap: 22px; }
+
+/* bio box with cut top-right and bottom-left corners */
+.account-page .bio-box {
+  margin-top: 28px;
+  background: #666;            /* shows through as the thin outline */
+  padding: 1px;
+  clip-path: polygon(
+    0 0, calc(100% - 56px) 0, 100% 56px,
+    100% 100%, 56px 100%, 0 calc(100% - 56px)
+  );
+}
+.account-page .bio-text,
+.account-page .bio-box textarea {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  height: 230px;
+  padding: 20px 60px;
+  text-align: center;
+  background: #d9d9d9;
+  border: 0;
+  font: inherit;
+  font-size: 1.4rem;
+  clip-path: polygon(
+    0 0, calc(100% - 55px) 0, 100% 55px,
+    100% 100%, 55px 100%, 0 calc(100% - 55px)
+  );
+}
+.account-page .bio-box textarea { display: block; resize: none; }
+.account-page .bio-box textarea:focus { outline: none; }
+
+/* help icon + Account Details */
+.account-page .account-details {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 90px;
+}
+.account-page .help {
+  width: 36px;
+  height: 36px;
+  border: 4px solid #000;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 1.5rem;
+}
+
+/* ---------- reviews scroll ---------- */
+.account-page .scroll { position: relative; }
+
+/* rounded rolled top with the title */
+.account-page .scroll-top {
+  position: relative;
+  background: #fff;
+  border: 1px solid #666;
+  border-radius: 40px;
+  height: 78px;
+  margin-right: 50px;
+  display: flex;
+  align-items: center;
+  padding-left: 40px;
+}
+.account-page .scroll-top h2 { margin: 0; font-size: 2.6rem; font-weight: 400; }
+.account-page .scroll-top::after {   /* curl at the top-right end */
+  content: '';
+  position: absolute;
+  right: -12px;
+  top: -2px;
+  width: 80px;
+  height: 78px;
+  box-sizing: border-box;
+  background: #fff;
+  border: 1px solid #666;
+  border-radius: 50%;
+}
+
+/* white body holding the cards */
+.account-page .scroll-body {
+  background: #fff;
+  border: 1px solid #666;
+  border-top: 0;
+  border-radius: 0 0 0 40px;
+  margin: 0 40px 0 50px;
+  padding: 24px 0;
+}
+
+/* gray cards, staggered left and right like the mockup */
+.account-page .review-card {
+  position: relative;
+  width: 108%;
+  box-sizing: border-box;
+  background: #d9d9d9;
+  border: 1px solid #222;
+  border-radius: 26px;
+  padding: 30px 24px;
+  margin-bottom: 26px;
+  font-size: 1.6rem;
+  text-align: center;
+}
+.account-page .review-card:nth-child(odd)  { left: 24px; }
+.account-page .review-card:nth-child(even) { left: -50px; }
+.account-page .stars { color: #b8860b; font-size: 1.2rem; margin-top: 6px; }
+
+.account-page .post-btn {
+  display: block;
+  width: 80%;
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding: 8px;
+  font-size: 1.5rem;
+}
+
+/* curled corner at the bottom right */
+.account-page .scroll-curl {
+  position: absolute;
+  right: -2px;
+  bottom: -10px;
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  background: #ccc;
+  border: 1px solid #666;
+  z-index: -1;
+}
+
+/* narrow screens: one column */
+@media (max-width: 900px) {
+  .account-page { grid-template-columns: 1fr; }
+}
