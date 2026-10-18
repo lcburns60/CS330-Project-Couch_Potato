@@ -7,6 +7,7 @@ import ReviewPage from "./pages/review";
 import ProfilePage from "./pages/profile";
 import SearchPage from "./pages/search";
 import HomePage from "./pages/home"
+import LoginPage from "./pages/login"
 import PageHeader from "./pages/header"
 
 function Layout() {
@@ -28,6 +29,7 @@ createRoot(document.getElementById('root')).render(
                     <Route path="/show/buffy-the-vampire-slayer/reviews" element={<ReviewPage/>}/>
                     <Route path="/profile/bobbyhill" element={<ProfilePage/>}/>
                     <Route path="/search" element={<SearchPage/>}/>
+                    <Route path="/login" element={<LoginPage/>}/>
                 </Route>
             </Routes>
         </BrowserRouter>
