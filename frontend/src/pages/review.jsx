@@ -1,60 +1,64 @@
 // useState lets the component remember form values
-import { useState } from 'react'
+import {useState} from "react";
+
 // styles for this page only (everything is scoped under .review-page)
-import './review.css'
+import "./review.css";
 
 // SVG path that draws a five-point star in a 24x24 box
 const STAR_PATH =
-  'M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z'
+    "M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z";
 
 // The review page. The shared header is added by the router (MainLayout), not here.
 export default function ReviewPage() {
     // read ?title= and ?poster= from the URL (for example ?title=Buffy)
-    const params = new URLSearchParams(window.location.search)
-    const showTitle = params.get('title') || 'Title of the Show'
-    const posterUrl = params.get('poster')
+    const params = new URLSearchParams(window.location.search);
+    const showTitle = params.get("title") || "Title of the Show";
+    const posterUrl = params.get("poster");
 
     // form state
-    const [reviewTitle, setReviewTitle] = useState('')
-    const [specifyDate, setSpecifyDate] = useState(false)
-    const [date, setDate] = useState('')
-    const [body, setBody] = useState('')
-    const [rating, setRating] = useState(0)   // clicked stars (0 = none)
-    const [hover, setHover] = useState(0)     // stars under the mouse (0 = none)
-    const [tags, setTags] = useState('')
-    const [spoilers, setSpoilers] = useState(false)
-    const [saved, setSaved] = useState(false)
+    const [reviewTitle, setReviewTitle] = useState("");
+    const [specifyDate, setSpecifyDate] = useState(false);
+    const [date, setDate] = useState("");
+    const [body, setBody] = useState("");
+    const [rating, setRating] = useState(0); // clicked stars (0 = none)
+    const [hover, setHover] = useState(0); // stars under the mouse (0 = none)
+    const [tags, setTags] = useState("");
+    const [spoilers, setSpoilers] = useState(false);
+    const [saved, setSaved] = useState(false);
 
     // runs when "Post review" is clicked
     function handleSubmit(e) {
         // stop the browser from reloading the page
-        e.preventDefault()
+        e.preventDefault();
 
         // build one review object from the form values
         const review = {
             show: showTitle,
             title: reviewTitle.trim(),
             body: body.trim(),
-            tags: tags.split(',').map((t) => t.trim()).filter(Boolean),
+            tags: tags
+                .split(",")
+                .map((t) => t.trim())
+                .filter(Boolean),
             spoilers,
             date: specifyDate ? date : null,
             rating,
-            createdAt: new Date().toISOString(),
-        }
+            createdAt: new Date().toISOString()
+        };
 
         // save to localStorage so the account page can list it later
         try {
-            const all = JSON.parse(localStorage.getItem('reviews')) || []
-            all.push(review)
-            localStorage.setItem('reviews', JSON.stringify(all))
-            setSaved(true)
+            const all = JSON.parse(localStorage.getItem("reviews")) || [];
+            all.push(review);
+            localStorage.setItem("reviews", JSON.stringify(all));
+            setSaved(true);
         } catch {
-            alert('Storage Error: Unable to save review. Please check your browser settings.')
+            alert("Storage Error: Unable to save review. Please check your browser settings.");
         }
     }
 
     // stars shown as filled: hovered value if hovering, otherwise the clicked rating
-    const shown = hover || rating
+    const shown = hover || rating;
 
     return (
         <main className="review-page">
@@ -62,9 +66,11 @@ export default function ReviewPage() {
                 {/* poster image if the URL has one, otherwise the word "Poster" */}
                 <div
                     className="poster"
-                    style={posterUrl ? { background: `center / cover url("${posterUrl}")` } : undefined}
+                    style={
+                        posterUrl ? {background: `center / cover url("${posterUrl}")`} : undefined
+                    }
                 >
-                    {!posterUrl && 'Poster'}
+                    {!posterUrl && "Poster"}
                 </div>
 
                 {/* right column: heading, title, date, review text */}
@@ -95,7 +101,11 @@ export default function ReviewPage() {
                         />
                         <label htmlFor="specify-date">Specify the date</label>
                         {specifyDate && (
-                            <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+                            <input
+                                type="date"
+                                value={date}
+                                onChange={(e) => setDate(e.target.value)}
+                            />
                         )}
                     </p>
 
@@ -136,7 +146,9 @@ export default function ReviewPage() {
                         />
                         <label htmlFor="does-contain-spoilers">Contains Spoilers</label>
                     </p>
-                    <button type="submit" className="post">Post review</button>
+                    <button type="submit" className="post">
+                        Post review
+                    </button>
                     {saved && <p className="saved">Review saved!</p>}
                 </div>
 
@@ -151,8 +163,8 @@ export default function ReviewPage() {
                                 type="button"
                                 role="radio"
                                 aria-checked={rating === n}
-                                aria-label={`${n} star${n > 1 ? 's' : ''}`}
-                                className={`star ${n <= shown ? 'on' : ''}`}
+                                aria-label={`${n} star${n > 1 ? "s" : ""}`}
+                                className={`star ${n <= shown ? "on" : ""}`}
                                 // clicking the same star again clears the rating
                                 onClick={() => setRating(rating === n ? 0 : n)}
                                 onMouseEnter={() => setHover(n)}
@@ -166,5 +178,5 @@ export default function ReviewPage() {
                 </div>
             </form>
         </main>
-    )
+    );
 }

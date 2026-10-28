@@ -1,4 +1,4 @@
 node_modules
 .vscode/*
-.env
 DigiCertGlobalRootG2.crt.pem
+.env

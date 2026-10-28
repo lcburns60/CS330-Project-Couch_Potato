@@ -1,14 +1,15 @@
-import express from 'express';
-import mysql from 'mysql2/promise';
-import fs from 'node:fs';
+import fs from "node:fs";
+
+import express from "express";
+import mysql from "mysql2/promise";
 
 try {
-    process.loadEnvFile(new URL('.env', import.meta.url));
-} catch(err) {
-    if (err.code !== 'ENOENT') throw err;
+    process.loadEnvFile(new URL(".env", import.meta.url));
+} catch (err) {
+    if (err.code !== "ENOENT") throw err;
 }
 
-const caCert = fs.readFileSync(new URL('./DigiCertGlobalRootG2.crt.pem', import.meta.url));
+const caCert = fs.readFileSync(new URL("./DigiCertGlobalRootG2.crt.pem", import.meta.url));
 
 const pool = mysql.createPool({
     host: process.env.DB_HOST,
@@ -20,20 +21,20 @@ const pool = mysql.createPool({
     connectionLimit: 10,
     queueLimit: 0,
     ssl: {
-        ca: caCert,               // trust Azure's certificate chain
-        rejectUnauthorized: true, // refuse the connection if the certificate doesn't verify
-    },
+        ca: caCert, // trust Azure's certificate chain
+        rejectUnauthorized: true // refuse the connection if the certificate doesn't verify
+    }
 });
 
 // Try one connection at startup so database problems show up in the logs immediately
 pool.getConnection()
     .then((conn) => {
-        console.log('Successfully connected to MySQL');
+        console.log("Successfully connected to MySQL");
         conn.release();
-})
-.catch((err) => {
-    console.error('MySQL connection failed on startup:', err.message);
-});
+    })
+    .catch((err) => {
+        console.error("MySQL connection failed on startup:", err.message);
+    });
 
 let app = express();
 app.listen(Number(process.env.PORT), () => {

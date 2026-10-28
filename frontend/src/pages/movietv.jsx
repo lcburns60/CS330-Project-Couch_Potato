@@ -1,6 +1,6 @@
+import React, {useState} from "react";
+import {useNavigate} from "react-router-dom";
 
-import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import "./movietv.css";
 
 export default function MovieTv() {
@@ -60,10 +60,7 @@ export default function MovieTv() {
             text: reviewText.trim()
         };
 
-        setReviews((currentReviews) => [
-            newReview,
-            ...currentReviews
-        ]);
+        setReviews((currentReviews) => [newReview, ...currentReviews]);
 
         setReviewTitle("");
         setReviewRating("5");
@@ -76,15 +73,12 @@ export default function MovieTv() {
     return (
         <main className="movie-tv-page">
             <div className="movie-tv-layout">
-
                 <section className="movie-poster-column">
                     <div className="movie-poster">
                         <span>Poster</span>
                     </div>
 
-                    <h2 className="movie-title">
-                        Movie/Show name
-                    </h2>
+                    <h2 className="movie-title">Movie/Show name</h2>
 
                     <div className="movie-action">
                         <button
@@ -105,8 +99,8 @@ export default function MovieTv() {
                         </button>
 
                         <p>
-                            Don’t lose your favorites between the cushions!
-                            Bookmark to save them to your library!
+                            Don’t lose your favorites between the cushions! Bookmark to save them to
+                            your library!
                         </p>
                     </div>
 
@@ -128,10 +122,7 @@ export default function MovieTv() {
                             <span className="clock-symbol">◷</span>
                         </button>
 
-                        <p>
-                            Planning for a future watch? Save it to your
-                            watchlist!
-                        </p>
+                        <p>Planning for a future watch? Save it to your watchlist!</p>
                     </div>
                 </section>
 
@@ -139,11 +130,21 @@ export default function MovieTv() {
                     <div className="movie-info">
                         <h1>Movie/TV Info</h1>
 
-                        <p><strong>Rating:</strong></p>
-                        <p><strong>Genre:</strong></p>
-                        <p><strong>Release Year:</strong></p>
-                        <p><strong>Synopsis:</strong></p>
-                        <p><strong>Cast:</strong></p>
+                        <p>
+                            <strong>Rating:</strong>
+                        </p>
+                        <p>
+                            <strong>Genre:</strong>
+                        </p>
+                        <p>
+                            <strong>Release Year:</strong>
+                        </p>
+                        <p>
+                            <strong>Synopsis:</strong>
+                        </p>
+                        <p>
+                            <strong>Cast:</strong>
+                        </p>
                     </div>
 
                     <button
@@ -161,9 +162,7 @@ export default function MovieTv() {
                             .slice(0, showAllReviews ? reviews.length : 3)
                             .map((review, index) => (
                                 <article
-                                    className={`review-card ${
-                                        index === 0 ? "featured-review" : ""
-                                    }`}
+                                    className={`review-card ${index === 0 ? "featured-review" : ""}`}
                                     key={review.id}
                                 >
                                     {index === 0 && (
@@ -186,52 +185,33 @@ export default function MovieTv() {
                                     )}
 
                                     {index !== 0 && (
-                                        <h3 className="simple-review-title">
-                                            {review.title}
-                                        </h3>
+                                        <h3 className="simple-review-title">{review.title}</h3>
                                     )}
 
-                                    {index === 0 && (
-                                        <p className="review-date">
-                                            {review.date}
-                                        </p>
-                                    )}
+                                    {index === 0 && <p className="review-date">{review.date}</p>}
 
-                                    <p className="review-text">
-                                        {review.text}
-                                    </p>
+                                    <p className="review-text">{review.text}</p>
                                 </article>
                             ))}
                     </div>
 
                     {showReviewForm && (
-                        <form
-                            className="review-form"
-                            onSubmit={submitReview}
-                        >
+                        <form className="review-form" onSubmit={submitReview}>
                             <h3>Write a Review</h3>
 
-                            <label htmlFor="review-title">
-                                Review title
-                            </label>
+                            <label htmlFor="review-title">Review title</label>
                             <input
                                 id="review-title"
                                 value={reviewTitle}
-                                onChange={(event) =>
-                                    setReviewTitle(event.target.value)
-                                }
+                                onChange={(event) => setReviewTitle(event.target.value)}
                                 required
                             />
 
-                            <label htmlFor="review-rating">
-                                Rating
-                            </label>
+                            <label htmlFor="review-rating">Rating</label>
                             <select
                                 id="review-rating"
                                 value={reviewRating}
-                                onChange={(event) =>
-                                    setReviewRating(event.target.value)
-                                }
+                                onChange={(event) => setReviewRating(event.target.value)}
                             >
                                 <option value="5">5 stars</option>
                                 <option value="4">4 stars</option>
@@ -240,24 +220,17 @@ export default function MovieTv() {
                                 <option value="1">1 star</option>
                             </select>
 
-                            <label htmlFor="review-text">
-                                Your review
-                            </label>
+                            <label htmlFor="review-text">Your review</label>
                             <textarea
                                 id="review-text"
                                 rows="4"
                                 value={reviewText}
-                                onChange={(event) =>
-                                    setReviewText(event.target.value)
-                                }
+                                onChange={(event) => setReviewText(event.target.value)}
                                 required
                             />
 
                             <button type="submit">Submit Review</button>
-                            <button
-                                type="button"
-                                onClick={() => setShowReviewForm(false)}
-                            >
+                            <button type="button" onClick={() => setShowReviewForm(false)}>
                                 Cancel
                             </button>
                         </form>
@@ -270,10 +243,7 @@ export default function MovieTv() {
                     )}
 
                     <div className="review-controls">
-                        <button
-                            type="button"
-                            onClick={() => setShowReviewForm(true)}
-                        >
+                        <button type="button" onClick={() => setShowReviewForm(true)}>
                             + Post
                         </button>
 
@@ -283,17 +253,13 @@ export default function MovieTv() {
                                 setShowAllReviews(!showAllReviews);
                             }}
                         >
-                            {showAllReviews
-                                ? "Show Less"
-                                : "See More Reviews"}
+                            {showAllReviews ? "Show Less" : "See More Reviews"}
                         </button>
                     </div>
                 </section>
             </div>
 
-            <footer className="movie-tv-footer">
-                Movie/TV Show
-            </footer>
+            <footer className="movie-tv-footer">Movie/TV Show</footer>
         </main>
     );
 }
