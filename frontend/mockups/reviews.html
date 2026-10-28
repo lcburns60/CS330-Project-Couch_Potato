@@ -1,43 +1,51 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Write a review</title>
-  <link rel="stylesheet" href="/src/reviews.css">
-</head>
-<body>
-  <main>
-    <form id="review-form">
-      <div id="poster" class="poster">Poster</div>
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Write a review</title>
+        <link rel="stylesheet" href="/src/reviews.css" />
+    </head>
+    <body>
+        <main>
+            <form id="review-form">
+                <div id="poster" class="poster">Poster</div>
 
-      <div class="fields">
-        <h1>I watched... <cite id="show-title">Title of the Show</cite></h1>
+                <div class="fields">
+                    <h1>I watched... <cite id="show-title">Title of the Show</cite></h1>
 
-        <p><label for="review-title">Title your review:</label>
-           <input id="review-title" type="text" required></p>
+                    <p>
+                        <label for="review-title">Title your review:</label>
+                        <input id="review-title" type="text" required />
+                    </p>
 
-        <p><input id="specify-date" type="checkbox">
-           <label for="specify-date">Specify the date</label>
-           <input id="date" type="date" hidden></p>
+                    <p>
+                        <input id="specify-date" type="checkbox" />
+                        <label for="specify-date">Specify the date</label>
+                        <input id="date" type="date" hidden />
+                    </p>
 
-        <p><textarea id="body" placeholder="Add a review" required></textarea></p>
+                    <p><textarea id="body" placeholder="Add a review" required></textarea></p>
 
-        <div class="rating">
-          <span>Rating:</span>
-          <div id="stars" role="radiogroup" aria-label="Rating"></div>
-        </div>
-      </div>
+                    <div class="rating">
+                        <span>Rating:</span>
+                        <div id="stars" role="radiogroup" aria-label="Rating"></div>
+                    </div>
+                </div>
 
-      <div class="side">
-        <p><label for="tags">Tags:</label>
-           <input id="tags" type="text" placeholder="e.g. Netflix"></p>
-        <p><input id="spoilers" type="checkbox">
-           <label for="spoilers">Contains Spoilers</label></p>
-        <button type="submit">Post review</button>
-      </div>
-    </form>
-  </main>
-  <script type="module" src="/src/app.js"></script>
-</body>
+                <div class="side">
+                    <p>
+                        <label for="tags">Tags:</label>
+                        <input id="tags" type="text" placeholder="e.g. Netflix" />
+                    </p>
+                    <p>
+                        <input id="spoilers" type="checkbox" />
+                        <label for="spoilers">Contains Spoilers</label>
+                    </p>
+                    <button type="submit">Post review</button>
+                </div>
+            </form>
+        </main>
+        <script type="module" src="/src/app.js"></script>
+    </body>
 </html>
