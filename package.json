@@ -1,5 +1,29 @@
 {
+    "name": "cs330-2026-group7",
+    "version": "1.0.0",
+    "description": "Hello!",
+    "keywords": [],
+    "homepage": "https://github.com/WVU-CS330-2026-08-Group07/cs330-2026-group7#readme",
+    "bugs": {
+        "url": "https://github.com/WVU-CS330-2026-08-Group07/cs330-2026-group7/issues"
+    },
+    "license": "ISC",
+    "author": "",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/WVU-CS330-2026-08-Group07/cs330-2026-group7.git"
+    },
+    "directories": {
+        "doc": "docs"
+    },
+    "type": "commonjs",
+    "main": "index.js",
+    "scripts": {
+        "test": "echo \"Error: no test specified\" && exit 1",
+        "dev": "concurrently -n backend,frontend -c blue,green \"npm run dev --prefix backend\" \"npm run dev --prefix frontend\""
+    },
     "devDependencies": {
+        "concurrently": "^10.0.6",
         "oxfmt": "^0.75.0",
         "oxlint": "^1.90.0"
     }

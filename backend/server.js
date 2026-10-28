@@ -1,7 +1,8 @@
 import fs from "node:fs";
 
-import express from "express";
 import mysql from "mysql2/promise";
+
+import app from "./app.js";
 
 try {
     process.loadEnvFile(new URL(".env", import.meta.url));
@@ -9,7 +10,7 @@ try {
     if (err.code !== "ENOENT") throw err;
 }
 
-const caCert = fs.readFileSync(new URL("./DigiCertGlobalRootG2.crt.pem", import.meta.url));
+const caCert = fs.readFileSync(new URL("./config/DigiCertGlobalRootG2.crt.pem", import.meta.url));
 
 const pool = mysql.createPool({
     host: process.env.DB_HOST,
@@ -36,7 +37,6 @@ pool.getConnection()
         console.error("MySQL connection failed on startup:", err.message);
     });
 
-let app = express();
 app.listen(Number(process.env.PORT), () => {
     console.log(`Server is running on ${process.env.PORT}`);
 });
