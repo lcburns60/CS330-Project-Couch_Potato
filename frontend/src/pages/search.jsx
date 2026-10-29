@@ -54,7 +54,7 @@ export default function SearchPage() {
                 </div>
             </section>
             <div class="content">
-                <MediaCards sectionTitle={"Recent Searches"} />
+                <MediaCards sectionTitle={"Top Searches"} />
                 <MediaCards sectionTitle={"Watch Next"} />
             </div>
         </main>

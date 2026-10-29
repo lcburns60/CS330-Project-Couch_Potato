@@ -1,13 +1,10 @@
-/* Spectral serif font, matches the mockup */
-@import url("https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,700;1,700&display=swap");
 
 /* Everything is scoped under .review-page so other pages are not affected */
 .review-page {
     max-width: 1150px;
     margin: 0 auto;
     padding: 36px 24px 40px;
-    color: #555;
-    font-family: "Spectral", Georgia, serif;
+    color: #1a1a1a;
 }
 
 /* two-column grid: poster | fields on top, side | rating below */
@@ -45,7 +42,7 @@
     font-size: 1.9rem;
     margin: 0 0 22px;
     text-decoration: underline;
-    color: #555;
+    color: #080808;
 }
 .review-page h1 em {
     font-style: italic;
@@ -60,7 +57,7 @@
     font-weight: 700;
     font-size: 1.4rem;
     text-decoration: underline;
-    color: #555;
+    color: #000000;
 }
 
 /* label and input on one line */
@@ -142,7 +139,7 @@
     padding: 18px 20px;
     font: inherit;
     font-size: 1.15rem;
-    color: #222;
+    color: #000000;
     resize: none;
     clip-path: polygon(
         0 0,
