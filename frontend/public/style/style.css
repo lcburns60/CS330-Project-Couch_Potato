@@ -1,34 +1,59 @@
+/* ==================================================
+   1. GLOBAL FONTS
+   ================================================== */
+
+@import url("https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,700;1,700&display=swap");
+
+/* ==================================================
+   2. GLOBAL DESIGN TOKENS
+   ================================================== */
+
 :root {
-    --color-page: #f7f7f7;
+    /* Colors */
+    --color-page: #587bb4;
     --color-surface: #ffffff;
     --color-ink: #1a1a1a;
-    --color-text: #555555;
+    --color-text: #171717;
     --color-border: #555555;
     --color-placeholder: #d9d9d9;
     --color-logo: #fff1cf;
     --color-accent: #3b78dc;
     --color-muted: #d9d9d9;
     --radius-control: 6px;
+    --color-placeholder: #f2f2f2;
+    --color-logo: #ffff72;
+    --color-icon: #cbe3f3;
 
-    --font-body: "Spectral", Georgia, "Times New Roman", serif;
+    /* CHANGED: Replaced Spectral with Inter */
+    --font-body: "Inter", Arial, sans-serif;
 
+    /* Shared dimensions */
     --header-height: 76px;
-    --control-size: 48px; /* nav buttons, search button, filter button */
+    --control-size: 48px;
     --gap: 6px;
     --card-gap: 10px;
     --card-ratio: 14 / 9; /* both card rows use this, so they stay the same height */
     --font-heading: "Spectral", Georgia, serif;
+    --card-ratio: 14 / 9;
 }
 
-/* ---------- 2. Base ---------- */
+/* ==================================================
+   3. GLOBAL RESET AND DEFAULTS
+   ================================================== */
+
 *,
 *::before,
 *::after {
     box-sizing: border-box;
 }
 
+html {
+    font-family: var(--font-body);
+}
+
 body {
     margin: 0;
+    min-height: 100vh;
     background: var(--color-page);
     color: var(--color-text);
     font-family: var(--font-body);
@@ -36,11 +61,33 @@ body {
     line-height: 1.5;
 }
 
+/* Make form controls use the shared font */
+button,
+input,
+select,
+textarea {
+    font-family: inherit;
+    font-size: inherit;
+}
+
+button {
+    color: inherit;
+}
+
+img,
+svg {
+    max-width: 100%;
+}
+
 ul {
     list-style: none;
     margin: 0;
     padding: 0;
 }
+
+/* ==================================================
+   4. SHARED ICONS
+   ================================================== */
 
 .icon {
     width: 70%;
@@ -72,6 +119,10 @@ textarea:focus-visible {
 }
 
 /* ---------- 3. Header ---------- */
+/* ==================================================
+   5. GLOBAL HEADER
+   ================================================== */
+
 .site-header {
     display: flex;
     align-items: center;
@@ -114,12 +165,15 @@ textarea:focus-visible {
     background: var(--color-surface);
     border: 2px solid var(--color-border);
     color: revert;
+    cursor: pointer;
 }
+
 .nav-btn--circle {
     border: 0;
     border-radius: 50%;
     background: transparent;
 }
+
 .nav-btn--circle .icon {
     width: 100%;
     height: 100%;
@@ -132,12 +186,15 @@ textarea:focus-visible {
     height: calc(var(--header-height) - 12px);
     border: 2px solid var(--color-border);
     border-radius: 50%;
-    background: var(--color-placeholder);
+    background: var(--color-icon);
     color: revert;
     flex-shrink: 0;
 }
 
-/* ---------- 4. Search panel ---------- */
+/* ==================================================
+   6. SEARCH PANEL
+   ================================================== */
+
 .search-panel {
     display: grid;
     grid-template-columns: var(--control-size) minmax(0, 1fr);
@@ -161,10 +218,12 @@ textarea:focus-visible {
     color: var(--color-ink);
     cursor: pointer;
 }
+
 .search-btn {
     grid-area: search-btn;
     border-color: var(--color-ink);
 }
+
 .filter-btn {
     grid-area: filter-btn;
 }
@@ -172,6 +231,7 @@ textarea:focus-visible {
 .search-input {
     grid-area: search-input;
     width: 100%;
+    min-width: 0;
     height: var(--control-size);
     padding: 0 0.75rem;
     background: var(--color-surface);
@@ -181,7 +241,10 @@ textarea:focus-visible {
     color: var(--color-ink);
 }
 
-/* Category tabs */
+/* ==================================================
+   7. CATEGORY TABS
+   ================================================== */
+
 .category-tabs {
     grid-area: category-tabs;
     display: flex;
@@ -189,6 +252,7 @@ textarea:focus-visible {
     border: 1px solid var(--color-border);
     background: var(--color-surface);
 }
+
 .category-tabs button {
     flex: 1 0 auto;
     min-width: 6.5rem;
@@ -201,6 +265,7 @@ textarea:focus-visible {
     line-height: 1.2;
     cursor: pointer;
 }
+
 .category-tabs button:first-child {
     border-left: 0;
 }
@@ -222,21 +287,47 @@ textarea:focus-visible {
     background: var(--color-placeholder);
     color: var(--color-ink);
 }
+
 .category-tabs button[aria-pressed="true"] {
     background: var(--color-placeholder);
     color: var(--color-ink);
 }
 
-/* Recent searches (JS can fill .recent-list with items later) */
+/* ==================================================
+   8. HOME PAGE CATEGORY LINKS
+   ================================================== */
+
+.category-tabs a {
+    display: inline-block;
+    padding: 10px 18px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    background: var(--color-surface);
+    color: var(--color-text);
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.category-tabs a:hover {
+    background: #333;
+    color: #fff;
+}
+
+/* ==================================================
+   9. RECENT SEARCHES
+   ================================================== */
+
 .recent {
     grid-area: recent;
     min-height: 4.5rem;
     padding-top: 0.5rem;
 }
+
 .recent__label {
     text-decoration: underline;
     font-size: 1rem;
 }
+
 .recent-list {
     display: flex;
     flex-wrap: wrap;
@@ -244,7 +335,10 @@ textarea:focus-visible {
     margin-top: 0.5rem;
 }
 
-/* ---------- 5. Card rows (Top Searches / Your Next Watch) ---------- */
+/* ==================================================
+   10. CONTENT AND CARD ROWS
+   ================================================== */
+
 .content {
     padding: 0 1rem 2rem;
 }
@@ -252,6 +346,7 @@ textarea:focus-visible {
 .row {
     margin-top: 0.75rem;
 }
+
 .row__title {
     margin: 0 0 0.5rem 0.25rem;
     font-size: 1.5rem;
@@ -270,8 +365,8 @@ textarea:focus-visible {
     background: var(--color-placeholder);
     border: 1px solid var(--color-border);
     overflow: hidden;
-    /* poster/thumbnail <img> goes inside; keep it object-fit: cover */
 }
+
 .card img {
     width: 100%;
     height: 100%;
@@ -279,7 +374,31 @@ textarea:focus-visible {
     display: block;
 }
 
-/* ---------- 6. Responsive ---------- */
+/* ==================================================
+   11. GLOBAL LINKS
+   ================================================== */
+
+:is(a:hover, a:focus):not(:active) {
+    color: color-mix(in oklab, linkText 80%, white);
+}
+
+:is(a:visited:hover, a:visited:focus):not(:active) {
+    color: color-mix(in oklab, visitedText 80%, white);
+}
+
+/* ==================================================
+   12. GLOBAL HEADER ELEMENTS
+   ================================================== */
+
+header {
+    font-family: var(--font-body);
+    font-weight: bold;
+}
+
+/* ==================================================
+   13. RESPONSIVE DESIGN
+   ================================================== */
+
 @media (max-width: 900px) {
     .card-row {
         grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -291,9 +410,11 @@ textarea:focus-visible {
         --header-height: 64px;
         --control-size: 40px;
     }
+
     .card-row {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+
     .search-panel,
     .content {
         padding-left: 0.5rem;

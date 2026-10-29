@@ -1,6 +1,3 @@
-/* Spectral serif font, matches the mockup */
-@import url("https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,700;1,700&display=swap");
-
 /* everything is scoped under .account-page */
 .account-page {
     max-width: 1150px;
@@ -10,7 +7,6 @@
     grid-template-columns: 1fr 480px; /* profile left, scroll right */
     gap: 40px;
     color: #111;
-    font-family: "Spectral", Georgia, serif;
 }
 
 /* gray rounded buttons (also styles the + Post link) */
@@ -82,7 +78,7 @@
 /* bio box with cut top-right and bottom-left corners */
 .account-page .bio-box {
     margin-top: 28px;
-    background: #666; /* shows through as the thin outline */
+    background: #d9d9d9; /* shows through as the thin outline */
     padding: 1px;
     clip-path: polygon(
         0 0,
@@ -184,7 +180,7 @@
     border-top: 0;
     border-radius: 0 0 0 40px;
     margin: 0 40px 0 50px;
-    padding: 24px 0;
+    padding: 25px 0;
 }
 
 /* gray cards, staggered left and right like the mockup */
@@ -221,22 +217,19 @@
     font-size: 1.5rem;
 }
 
-/* curled corner at the bottom right */
-.account-page .scroll-curl {
-    position: absolute;
-    right: -2px;
-    bottom: -10px;
-    width: 110px;
-    height: 110px;
-    border-radius: 50%;
-    background: #ccc;
-    border: 1px solid #666;
-    z-index: -1;
-}
-
 /* narrow screens: one column */
 @media (max-width: 900px) {
     .account-page {
         grid-template-columns: 1fr;
     }
+}
+
+.account-page .review-body {
+    color: #000000;
+    font-size: 1.1rem;
+    line-height: 1.5;
+    text-align: center;
+    margin: 12px 0 0;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
 }

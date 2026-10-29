@@ -8,7 +8,7 @@
     --landing-color-btn-border: #000000;
 
     --landing-font-logo: "Lobster", cursive;
-    --landing-font-body: "Cormorant Garamond", Georgia, serif;
+    --landing-font-body: var(--font-body);
 
     --landing-btn-width: 254px;
     --landing-btn-height: 115px;
