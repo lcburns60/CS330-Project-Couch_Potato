@@ -9,6 +9,7 @@ import cors from "cors";
  */
 import express from "express";
 
+import config from "./config/env.js";
 import authRoutes from "./routes/auth.js";
 
 const app = express();
@@ -16,7 +17,7 @@ const app = express();
 // Behind Azure App Service's proxy, trust X-Forwarded-* headers so Express
 // knows the original request was HTTPS (needed for Secure cookies) and sees
 // the real client IP (needed for rate limiting).
-if (process.env.NODE_ENV === "production") {
+if (config.nodeEnv === "production") {
     app.set("trust proxy", 1);
 }
 
@@ -24,7 +25,7 @@ if (process.env.NODE_ENV === "production") {
 // Must come before the routes.
 app.use(
     cors({
-        origin: process.env.FRONTEND_URL,
+        origin: config.frontendUrl,
         credentials: true
     })
 );
@@ -32,8 +33,14 @@ app.use(
 app.use(express.json()); // parse JSON request bodies into req.body
 app.use(cookieParser()); // parse cookies into req.cookies
 
-// Simple request logger, handy during setup and in the Azure log stream
-if (process.env.NODE_ENV !== "test") {
+const corsOption = {
+    credentials: true,
+    origin: ["http://localhost:5175", config.frontendUrl] //FIXME: remove hardcoded value
+};
+
+app.use(cors(corsOption));
+
+if (config.nodeEnv !== "test") {
     app.use((req, _res, next) => {
         console.log(
             `[${new Date().toISOString()}] ${req.method} ${req.path} — Origin: ${req.headers.origin || "n/a"}`
@@ -44,7 +51,7 @@ if (process.env.NODE_ENV !== "test") {
 
 // Health check: confirms the server is up without touching the database
 app.get("/health", (_req, res) => {
-    res.json({ok: true, env: process.env.NODE_ENV || "development"});
+    res.json({ok: true, env: config.nodeEnv});
 });
 
 app.use("/auth", authRoutes);

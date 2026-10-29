@@ -17,6 +17,7 @@ import jwt from "jsonwebtoken";
 
 import {authCookieOptions} from "../config/cookies.js";
 import pool from "../config/database.js";
+import config from "../config/env.js";
 import authMiddleware from "../middleware/authMiddleware.js";
 
 const router = express.Router();
@@ -41,7 +42,7 @@ const authLimiter = rateLimit({
  * @body {string} password - at least 8 characters; stored only as a bcrypt hash
  * @returns 201 on success, 400 on bad input, 409 if the username or email is taken
  */
-router.post("/register", authLimiter, async (req, res) => {
+router.post("/register", async (req, res) => {
     // req.body is undefined unless the request was sent as JSON
     const {email, username, password} = req.body ?? {};
     if (!email || !username || !password) {
@@ -81,7 +82,7 @@ router.post("/register", authLimiter, async (req, res) => {
  * @body {string} password
  * @returns 200 on success, 400 on missing input, 401 on wrong credentials
  */
-router.post("/login", authLimiter, async (req, res) => {
+router.post("/login", async (req, res) => {
     const {username, password} = req.body ?? {};
     if (!username || !password) {
         return res.status(400).json({error: "username and password are required"});
@@ -101,7 +102,7 @@ router.post("/login", authLimiter, async (req, res) => {
         }
 
         // Keep the JWT payload minimal: it is signed, not encrypted
-        const token = jwt.sign({id: user.id, username: user.username}, process.env.JWT_SECRET, {
+        const token = jwt.sign({id: user.id, username: user.username}, config.jwtSecret, {
             expiresIn: SESSION_MS / 1000
         });
 

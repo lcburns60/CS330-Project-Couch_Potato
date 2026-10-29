@@ -1,7 +1,10 @@
-import {StrictMode, useEffect, useState, Naivgate} from "react";
+import {StrictMode} from "react";
 import {createRoot} from "react-dom/client";
-import {Routes, Route, BrowserRouter, Outlet, Navigate} from "react-router-dom";
+import {BrowserRouter, Route, Routes, Outlet} from "react-router-dom";
 
+import {IconSprite} from "./components/Icon";
+import {RedirectIfAuthenticated, RequireAuth} from "./components/RouteGuards";
+import {AuthProvider} from "./context/AuthContext";
 import AccountPage from "./pages/account";
 import PageHeader from "./pages/header";
 import HomePage from "./pages/home";
@@ -11,88 +14,56 @@ import MovieTv from "./pages/movietv";
 import ProfilePage from "./pages/profile";
 import ReviewPage from "./pages/review";
 import SearchPage from "./pages/search";
-
-const API_URL = import.meta.env.VITE_BACKEND_API_URL;
+import SignUpPage from "./pages/signup";
 
 function Layout() {
     return (
         <>
+            <IconSprite />
             <PageHeader />
             <Outlet />
         </>
     );
 }
 
+const publicRoutes = [];
+
+const protectedRoutes = [
+    {path: "search", element: <SearchPage />},
+    {path: "movie-tv", element: <MovieTv />},
+    {path: "show/buffy-the-vampire-slayer/reviews", element: <ReviewPage />},
+    {path: "home", element: <HomePage />},
+    {path: "account", element: <AccountPage />},
+    {path: "profile/bobbyhill", element: <ProfilePage />},
+    {path: "profile/bobbyhill/library", element: <ProfilePage />}
+];
+
 function App() {
-    const [authenticated, setAuthenticated] = useState(false);
-    const [checkingAuth, setCheckingAuth] = useState(true);
-
-    // ask backend once during statup, whether session is valid
-    useEffect(() => {
-        async function verifyAuth() {
-            try {
-                const res = await fetch(`${API_URL}/auth/test`, {
-                    credentials: "include" // send the HTTP-only cookie
-                });
-                setAuthenticated(res.ok);
-            } catch {
-                setAuthenticated(false); // backend unreachable: treat as logged out
-            } finally {
-                setCheckingAuth(false);
-            }
-        }
-        verifyAuth();
-    }, []);
-
-    if (checkingAuth) {
-        return <p>Checking your session...</p>;
-    }
-
     return (
-        <BrowserRouter>
-            <Routes>
-                <Route path="/" element={<Layout />}>
-                    <Route index element={<MainPage />} />
-                    <Route path="/search" element={<SearchPage />} />
-                    <Route path="/movie-tv" element={<MovieTv />} />
-                    <Route path="/show/buffy-the-vampire-slayer/reviews" element={<ReviewPage />} />
-                    <Route
-                        path="/login"
-                        element={
-                            authenticated ? (
-                                <Navigate to="/home" replace />
-                            ) : (
-                                <LoginPage setAuthenticated={setAuthenticated} />
-                            )
-                        }
-                    />
-                    {/* <Route
-                        path="register"
-                        element={authenticated ? <Navigate to="/home" replace /> : <RegisterPage />}
-                    /> */}
-                    <Route
-                        path="home"
-                        element={
-                            authenticated ? (
-                                <HomePage setAuthenticated={setAuthenticated} />
-                            ) : (
-                                <Naivgate to="/login" replace />
-                            )
-                        }
-                    />
-                    <Route
-                        path="account"
-                        element={authenticated ? <AccountPage /> : <Navigate to="/login" replace />}
-                    />
-                    <Route
-                        path="profile/bobbyhill"
-                        element={authenticated ? <ProfilePage /> : <Navigate to="/login" replace />}
-                    />
-                </Route>
-            </Routes>
-        </BrowserRouter>
+        <AuthProvider>
+            <BrowserRouter>
+                <Routes>
+                    <Route element={<Layout />}>
+                        <Route index element={<MainPage />} />
+                        <Route element={<RedirectIfAuthenticated />}>
+                            <Route path="login" element={<LoginPage />} />
+                            <Route path="signup" element={<SignUpPage />} />
+                        </Route>
+                        {publicRoutes.map((route) => (
+                            <Route key={route.path} {...route} />
+                        ))}
+                        <Route element={<RequireAuth />}>
+                            {protectedRoutes.map((route) => (
+                                <Route key={route.path} {...route} />
+                            ))}
+                        </Route>
+                    </Route>
+                </Routes>
+            </BrowserRouter>
+        </AuthProvider>
     );
 }
+
 createRoot(document.getElementById("root")).render(
     <StrictMode>
         <App />

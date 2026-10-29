@@ -7,6 +7,8 @@
  */
 import jwt from "jsonwebtoken";
 
+import config from "../config/env.js";
+
 /**
  * Express middleware that verifies the JWT cookie.
  * On success, attaches the decoded payload ({ id, username }) as req.user.
@@ -19,7 +21,7 @@ const authMiddleware = (req, res, next) => {
     if (!token) return res.status(401).json({error: "Not logged in"});
 
     try {
-        req.user = jwt.verify(token, process.env.JWT_SECRET, {algorithms: ["HS256"]});
+        req.user = jwt.verify(token, config.jwtSecret, {algorithms: ["HS256"]});
         next();
     } catch {
         res.status(401).json({error: "Invalid or expired session"});

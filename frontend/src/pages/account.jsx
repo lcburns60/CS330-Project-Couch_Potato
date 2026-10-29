@@ -5,7 +5,7 @@ export default function AccountPage() {
         <main>
             <h1>Your Account</h1>
             <p>
-                <label for="email">Email</label>
+                <label htmlFor="email">Email</label>
                 <br />
                 <input id="email" type="email" name="email" />
             </p>

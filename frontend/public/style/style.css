@@ -6,6 +6,9 @@
     --color-border: #555555;
     --color-placeholder: #d9d9d9;
     --color-logo: #fff1cf;
+    --color-accent: #3b78dc;
+    --color-muted: #d9d9d9;
+    --radius-control: 6px;
 
     --font-body: "Spectral", Georgia, "Times New Roman", serif;
 
@@ -14,6 +17,7 @@
     --gap: 6px;
     --card-gap: 10px;
     --card-ratio: 14 / 9; /* both card rows use this, so they stay the same height */
+    --font-heading: "Spectral", Georgia, serif;
 }
 
 /* ---------- 2. Base ---------- */
@@ -43,6 +47,28 @@ ul {
     height: 70%;
     fill: currentColor;
     display: block;
+}
+
+.icon-sprite {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+}
+
+button,
+input,
+textarea,
+select {
+    font: inherit;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 2px;
 }
 
 /* ---------- 3. Header ---------- */
@@ -178,6 +204,24 @@ ul {
 .category-tabs button:first-child {
     border-left: 0;
 }
+.category-tabs a {
+    flex: 1 0 auto;
+    min-width: 6.5rem;
+    min-height: var(--control-size);
+    padding: 0.4rem 0.75rem;
+    border-left: 1px solid var(--color-border);
+    display: grid;
+    place-items: center;
+    color: inherit;
+    text-decoration: none;
+}
+.category-tabs a:first-child {
+    border-left: 0;
+}
+.category-tabs a[aria-current="page"] {
+    background: var(--color-placeholder);
+    color: var(--color-ink);
+}
 .category-tabs button[aria-pressed="true"] {
     background: var(--color-placeholder);
     color: var(--color-ink);
@@ -268,4 +312,50 @@ ul {
 header {
     font-family: sans-serif;
     font-weight: bold;
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+.header-logout {
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    padding: 0.35rem 0.6rem;
+    cursor: pointer;
+}
+.route-loading {
+    padding: 2rem;
+    text-align: center;
+}
+.rating-stars {
+    color: #d39a00;
+    letter-spacing: 0.08em;
+}
+.rating-stars--interactive {
+    display: inline-flex;
+}
+.rating-stars--interactive button {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+}
+.shared-review-card {
+    padding: 0.75rem;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+}
+.shared-review-card__heading {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+.shared-review-card h3 {
+    margin: 0.25rem 0;
+}
+.shared-review-card p {
+    margin: 0.25rem 0 0;
 }

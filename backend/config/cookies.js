@@ -13,8 +13,10 @@
  * Partitioned (CHIPS) ties the cookie to the frontend's site, which lets it
  * work in browsers that restrict third-party cookies.
  */
+import config from "./env.js";
+
 export function authCookieOptions() {
-    if (process.env.NODE_ENV === "production") {
+    if (config.nodeEnv === "production") {
         return {httpOnly: true, secure: true, sameSite: "none", partitioned: true};
     }
     return {httpOnly: true, secure: false, sameSite: "lax"};

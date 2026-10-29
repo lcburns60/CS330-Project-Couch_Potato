@@ -1,6 +1,8 @@
 import React, {useState} from "react";
 import {useNavigate} from "react-router-dom";
 
+import ReviewCard from "../components/ReviewCard";
+
 import "./movietv.css";
 
 export default function MovieTv() {
@@ -161,37 +163,11 @@ export default function MovieTv() {
                         {reviews
                             .slice(0, showAllReviews ? reviews.length : 3)
                             .map((review, index) => (
-                                <article
-                                    className={`review-card ${index === 0 ? "featured-review" : ""}`}
+                                <ReviewCard
                                     key={review.id}
-                                >
-                                    {index === 0 && (
-                                        <div className="review-user">
-                                            <div className="review-avatar">
-                                                <span>●</span>
-                                                <span>◡</span>
-                                            </div>
-
-                                            <div className="review-user-details">
-                                                <span>{review.name}</span>
-                                                <span className="review-stars">
-                                                    {"★".repeat(review.rating)}
-                                                    {"☆".repeat(5 - review.rating)}
-                                                </span>
-                                            </div>
-
-                                            <h3>{review.title}</h3>
-                                        </div>
-                                    )}
-
-                                    {index !== 0 && (
-                                        <h3 className="simple-review-title">{review.title}</h3>
-                                    )}
-
-                                    {index === 0 && <p className="review-date">{review.date}</p>}
-
-                                    <p className="review-text">{review.text}</p>
-                                </article>
+                                    review={review}
+                                    variant={index === 0 ? "featured" : "compact"}
+                                />
                             ))}
                     </div>
 
