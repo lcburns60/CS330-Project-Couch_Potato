@@ -1,19 +1,18 @@
-/* Spectral serif font, matches the mockup */
-@import url("https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,700;1,700&display=swap");
+/* ==================================================
+   MAIN PAGE LAYOUT
+   ================================================== */
 
-/* everything is scoped under .account-page */
 .account-page {
-    max-width: 1150px;
+    max-width: 1400px;
     margin: 0 auto;
     padding: 36px 24px 40px;
     display: grid;
-    grid-template-columns: 1fr 480px; /* profile left, scroll right */
-    gap: 40px;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: 60px;
     color: #111;
-    font-family: "Spectral", Georgia, serif;
 }
 
-/* gray rounded buttons (also styles the + Post link) */
+/* Shared buttons */
 .account-page .btn {
     background: #d9d9d9;
     border: 1px solid #555;
@@ -26,19 +25,28 @@
     text-align: center;
     cursor: pointer;
 }
+
 .account-page .btn:hover {
     background: #cfcfcf;
 }
+
+/* Search Personal Library */
 .account-page .btn.wide {
     align-self: flex-start;
-    margin-top: 30px;
+    margin-top: 48px;
 }
 
-/* ---------- profile column ---------- */
+/* ==================================================
+   PROFILE COLUMN
+   ================================================== */
+
 .account-page .profile {
     display: flex;
     flex-direction: column;
+    min-width: 0;
+    padding-top: 30px;
 }
+
 .account-page .profile-top {
     display: flex;
     gap: 28px;
@@ -54,6 +62,7 @@
     overflow: hidden;
     flex-shrink: 0;
 }
+
 .account-page .avatar img {
     width: 100%;
     height: 100%;
@@ -61,11 +70,17 @@
     display: block;
 }
 
+.account-page .profile-info {
+    min-width: 0;
+}
+
 .account-page .profile-info h1 {
     font-size: 2.3rem;
     font-weight: 400;
     margin: 0 0 18px;
+    overflow-wrap: anywhere;
 }
+
 .account-page .name-input {
     font: inherit;
     font-size: 2rem;
@@ -73,17 +88,25 @@
     border: 2px solid #555;
     padding: 4px 8px;
     margin-bottom: 18px;
+    max-width: 100%;
+    box-sizing: border-box;
 }
+
 .account-page .btn-row {
     display: flex;
     gap: 22px;
+    flex-wrap: wrap;
 }
 
-/* bio box with cut top-right and bottom-left corners */
+/* ==================================================
+   BIO BOX
+   ================================================== */
+
 .account-page .bio-box {
-    margin-top: 28px;
-    background: #666; /* shows through as the thin outline */
+    margin-top: 44px;
+    background: #d9d9d9;
     padding: 1px;
+
     clip-path: polygon(
         0 0,
         calc(100% - 56px) 0,
@@ -93,19 +116,23 @@
         0 calc(100% - 56px)
     );
 }
+
 .account-page .bio-text,
 .account-page .bio-box textarea {
-    display: grid;
-    place-items: center;
     box-sizing: border-box;
     width: 100%;
-    height: 230px;
-    padding: 20px 60px;
-    text-align: center;
+    height: 280px;
+    padding: 24px 35px;
+
+    text-align: left;
+    color: #000;
+
     background: #d9d9d9;
     border: 0;
     font: inherit;
     font-size: 1.4rem;
+    line-height: 1.5;
+
     clip-path: polygon(
         0 0,
         calc(100% - 55px) 0,
@@ -115,21 +142,38 @@
         0 calc(100% - 55px)
     );
 }
+
+/* Displayed bio */
+.account-page .bio-text {
+    display: block;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+/* Editable bio */
 .account-page .bio-box textarea {
     display: block;
-    resize: none;
+    resize: vertical;
 }
+
 .account-page .bio-box textarea:focus {
     outline: none;
 }
 
-/* help icon + Account Details */
+/* ==================================================
+   ACCOUNT DETAILS
+   ================================================== */
+
 .account-page .account-details {
     display: flex;
     align-items: center;
     gap: 10px;
-    margin-top: 90px;
+    align-self: flex-start;
+    margin-left: 0;
+    margin-top: auto;
+    padding-top: 90px;
 }
+
 .account-page .help {
     width: 36px;
     height: 36px;
@@ -139,104 +183,304 @@
     place-items: center;
     font-weight: 700;
     font-size: 1.5rem;
+    flex-shrink: 0;
 }
 
-/* ---------- reviews scroll ---------- */
+/* ==================================================
+   REVIEWS PANEL
+   ================================================== */
+
 .account-page .scroll {
     position: relative;
-}
-
-/* rounded rolled top with the title */
-.account-page .scroll-top {
-    position: relative;
     background: #fff;
     border: 1px solid #666;
-    border-radius: 40px;
-    height: 78px;
-    margin-right: 50px;
+    border-radius: 24px;
+    padding: 28px;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+
+    height: calc(100vh - 72px);
+    max-height: 850px;
+    min-height: 400px;
+
+    display: flex;
+    flex-direction: column;
+
+    margin-left: 10px;
+    margin-right: -24px;
+}
+
+/* Reviews heading */
+.account-page .scroll-top {
+    flex-shrink: 0;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    height: auto;
+    margin: 0 0 20px;
+    padding: 0;
     display: flex;
     align-items: center;
-    padding-left: 40px;
 }
+
 .account-page .scroll-top h2 {
     margin: 0;
-    font-size: 2.6rem;
+    font-size: 2.2rem;
     font-weight: 400;
 }
+
+/* Remove old scroll curl */
 .account-page .scroll-top::after {
-    /* curl at the top-right end */
-    content: "";
-    position: absolute;
-    right: -12px;
-    top: -2px;
-    width: 80px;
-    height: 78px;
-    box-sizing: border-box;
-    background: #fff;
-    border: 1px solid #666;
-    border-radius: 50%;
+    content: none;
 }
 
-/* white body holding the cards */
+/* Independently scrollable review list */
 .account-page .scroll-body {
     background: #fff;
-    border: 1px solid #666;
-    border-top: 0;
-    border-radius: 0 0 0 40px;
-    margin: 0 40px 0 50px;
-    padding: 24px 0;
+    border: none;
+    border-radius: 0;
+    margin: 0;
+    padding: 0 6px 8px 0;
+
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 20px;
+
+    min-width: 0;
+    flex: 1;
+    min-height: 0;
+
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
 }
 
-/* gray cards, staggered left and right like the mockup */
+/* Individual review cards */
 .account-page .review-card {
     position: relative;
-    width: 108%;
+    flex-shrink: 0;
+    width: 94%;
+    margin: 0 auto;
     box-sizing: border-box;
+
     background: #d9d9d9;
     border: 1px solid #222;
-    border-radius: 26px;
-    padding: 30px 24px;
-    margin-bottom: 26px;
-    font-size: 1.6rem;
+    border-radius: 18px;
+
+    /* Extra top padding makes room for trash icon */
+    padding: 30px 24px 20px;
+
+    font-size: 1.2rem;
     text-align: center;
+    overflow-wrap: anywhere;
+    min-width: 0;
 }
-.account-page .review-card:nth-child(odd) {
-    left: 24px;
-}
+
+/* Keep all review cards aligned */
+.account-page .review-card:nth-child(odd),
 .account-page .review-card:nth-child(even) {
-    left: -50px;
+    left: auto;
 }
+
+/* Star ratings */
 .account-page .stars {
     color: #b8860b;
     font-size: 1.2rem;
     margin-top: 6px;
 }
 
-.account-page .post-btn {
-    display: block;
-    width: 80%;
-    box-sizing: border-box;
-    margin: 0 auto;
-    padding: 8px;
-    font-size: 1.5rem;
+/* Review body */
+.account-page .review-body {
+    color: #000;
+    font-size: 1rem;
+    line-height: 1.5;
+    text-align: center;
+    margin: 12px 0;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+    font-weight: normal;
 }
 
-/* curled corner at the bottom right */
-.account-page .scroll-curl {
+/* Date watched */
+.account-page .review-date {
+    margin: 8px 0 4px;
+    font-size: 0.9rem;
+    font-weight: normal;
+}
+
+/* Spoiler warning */
+.account-page .spoiler-warning {
+    margin: 3px 0 8px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #a12626;
+}
+
+/* Review tags */
+.account-page .review-tags {
+    margin: 8px 0 0;
+    font-size: 0.85rem;
+    font-weight: normal;
+    color: #333;
+    overflow-wrap: anywhere;
+}
+
+/* ==================================================
+   DELETE REVIEW TRASH ICON
+   ================================================== */
+
+.account-page .delete-review-btn {
     position: absolute;
-    right: -2px;
-    bottom: -10px;
-    width: 110px;
-    height: 110px;
-    border-radius: 50%;
-    background: #ccc;
-    border: 1px solid #666;
-    z-index: -1;
+    top: 10px;
+    right: 14px;
+
+    background: transparent;
+    border: none;
+    padding: 4px;
+
+    font-size: 1.2rem;
+    color: #555;
+    cursor: pointer;
+
+    transition:
+        color 0.2s ease,
+        transform 0.2s ease;
 }
 
-/* narrow screens: one column */
+.account-page .delete-review-btn:hover {
+    color: #a12626;
+    transform: scale(1.15);
+}
+
+.account-page .delete-review-btn:focus-visible {
+    outline: 2px solid #8b3333;
+    outline-offset: 3px;
+}
+
+/* ==================================================
+   SEE ALL / SEE LESS
+   ================================================== */
+
+.account-page .reviews-toggle {
+    flex-shrink: 0;
+    align-self: center;
+    margin: 12px 0;
+    padding: 8px 12px;
+
+    background: transparent;
+    border: none;
+    color: #222;
+    text-decoration: underline;
+    font: inherit;
+    font-size: 1rem;
+    cursor: pointer;
+}
+
+.account-page .reviews-toggle:hover {
+    color: #666;
+}
+
+.account-page .reviews-toggle:focus-visible {
+    outline: 2px solid #333;
+    outline-offset: 3px;
+}
+
+/* ==================================================
+   POST BUTTON
+   ================================================== */
+
+.account-page .post-btn {
+    flex-shrink: 0;
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 8px 0 0;
+    padding: 10px;
+    font-size: 1.4rem;
+}
+
+/* ==================================================
+   RESPONSIVE LAYOUT
+   ================================================== */
+
 @media (max-width: 900px) {
     .account-page {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 30px;
+    }
+
+    .account-page .scroll {
+        width: 100%;
+        margin-left: 0;
+        margin-right: 0;
+        height: 70vh;
+        min-height: 400px;
+        max-height: 750px;
+    }
+}
+
+@media (max-width: 500px) {
+    .account-page {
+        padding: 24px 14px 32px;
+        gap: 30px;
+    }
+
+    .account-page .profile-top {
+        gap: 16px;
+    }
+
+    .account-page .avatar {
+        width: 90px;
+        height: 90px;
+    }
+
+    .account-page .profile-info h1 {
+        font-size: 1.7rem;
+    }
+
+    .account-page .name-input {
+        font-size: 1.4rem;
+    }
+
+    .account-page .btn {
+        font-size: 1.1rem;
+        padding: 9px 14px;
+    }
+
+    .account-page .btn-row {
+        gap: 10px;
+    }
+
+    .account-page .bio-box {
+        margin-top: 32px;
+    }
+
+    .account-page .bio-text,
+    .account-page .bio-box textarea {
+        height: 250px;
+        padding: 20px 35px;
+        font-size: 1.1rem;
+    }
+
+    .account-page .btn.wide {
+        margin-top: 36px;
+    }
+
+    .account-page .scroll {
+        padding: 18px 12px;
+        height: 70vh;
+    }
+
+    .account-page .scroll-top h2 {
+        font-size: 1.8rem;
+    }
+
+    .account-page .review-card {
+        width: 100%;
+        padding: 30px 12px 18px;
+        font-size: 1.05rem;
     }
 }

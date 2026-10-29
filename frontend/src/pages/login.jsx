@@ -1,4 +1,5 @@
-import {useState} from "react";
+import axios from "axios";
+import {React, useState} from "react";
 import {useLocation, useNavigate} from "react-router-dom";
 
 import {ApiError} from "../api/client";
@@ -7,7 +8,7 @@ import {useAuth} from "../context/AuthContext";
 
 import "./login.css";
 
-export default function LoginPage() {
+export default function LoginPage({setAuthenticated}) {
     const {login} = useAuth();
     const navigate = useNavigate();
     const location = useLocation();
@@ -33,7 +34,7 @@ export default function LoginPage() {
     return (
         <main className="login-page">
             <section className="login-container">
-                <h1 className="login-title">Login</h1>
+                <h1>Login to Couch Potato</h1>
                 <form className="login-form" onSubmit={handleLogin}>
                     <FormField label="Username" htmlFor="login-username">
                         <TextInput
@@ -62,9 +63,17 @@ export default function LoginPage() {
                             {error}
                         </p>
                     )}
-                    <button type="submit" className="login-submit" disabled={submitting}>
-                        {submitting ? "Logging in..." : "Login"}
-                    </button>
+                    <div className="login-actions">
+                        <button
+                            type="button"
+                            onClick={() => alert("Passkey login has not been connected yet.")}
+                        >
+                            Use passkey
+                        </button>
+                        <button type="submit" disabled={submitting}>
+                            {submitting ? "Logging in..." : "Login"}
+                        </button>
+                    </div>
                 </form>
             </section>
         </main>

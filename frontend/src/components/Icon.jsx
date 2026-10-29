@@ -8,12 +8,12 @@ const symbols = {
     ),
     bookmark: (
         <>
-            <circle cx="12" cy="12" r="12" />
             <path
                 d="M8 5.5h8v13l-4-3.4-4 3.4z"
                 fill="none"
                 stroke="currentColor"
                 strokeWidth="1.6"
+                strokeLinejoin="round"
             />
         </>
     ),
@@ -33,9 +33,25 @@ const symbols = {
         <g fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
             <path d="M2 5h20M2 12h20M2 19h20" />
             <circle cx="7" cy="5" r="2.2" fill="#fff" />
-            <circle cx="17" cy="12" r="2.2" fill="#fff" />
-            <circle cx="10" cy="19" r="2.2" fill="#fff" />
         </g>
+    ),
+    reviews: (
+        <path
+            d="M12 2.5L14.9 8.4L21.5 9.4L16.75 14L17.85 20.6L12 17.5L6.15 20.6L7.25 14L2.5 9.4L9.1 8.4Z"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinejoin="round"
+        />
+    ),
+    reviews: (
+        <path
+            d="M12 2.5L14.9 8.4L21.5 9.4L16.75 14L17.85 20.6L12 17.5L6.15 20.6L7.25 14L2.5 9.4L9.1 8.4Z"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinejoin="round"
+        />
     )
 };
 
