@@ -235,7 +235,6 @@ export default function MovieTv() {
                 </section>
             </div>
 
-            <footer className="movie-tv-footer">Movie/TV Show</footer>
         </main>
     );
 }
