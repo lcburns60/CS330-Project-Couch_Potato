@@ -1,13 +1,14 @@
 
-import {useState} from "react";
-import {Link} from "react-router-dom";
+import { useState } from "react";
+import { Link } from "react-router-dom";
 
 import "./profile.css";
 
 // Read saved reviews from localStorage
 function loadReviews() {
     try {
-        return JSON.parse(localStorage.getItem("reviews")) || [];
+        const saved = JSON.parse(localStorage.getItem("reviews"));
+        return Array.isArray(saved) ? saved : [];
     } catch {
         return [];
     }
@@ -32,9 +33,16 @@ export default function ProfilePage() {
     const [editing, setEditing] = useState(false);
     const [reviews] = useState(loadReviews);
 
-    // Show the latest 4 reviews
-    const latest = reviews.slice(-4).reverse();
-    const slots = Array.from({length: 4}, (_, i) => latest[i] ?? null);
+    // NEW: Controls whether all reviews are displayed
+    const [showAllReviews, setShowAllReviews] = useState(false);
+
+    // NEW: Display newest reviews first
+    const latest = [...reviews].reverse();
+
+    // NEW: Show only four until See All is clicked
+    const visibleReviews = showAllReviews
+        ? latest
+        : latest.slice(0, 4);
 
     // Save profile changes
     function toggleEdit() {
@@ -128,47 +136,111 @@ export default function ProfilePage() {
                     <h2>Your Reviews</h2>
                 </div>
 
+                {/* NEW: Only this list scrolls independently */}
                 <div className="scroll-body">
-                    {slots.map((r, i) => (
-                        <div className="review-card" key={i}>
-                            {r ? (
-                                <div>
-                                    {/* Show name and review title */}
-                                    <strong>{r.show || r.movie || r.showName || "Movie/TV Show"}</strong>
-                                    {": "}
-                                    {r.title || "Untitled Review"}
+                    {visibleReviews.map((r, i) => (
+                        <div
+                            className="review-card"
+                            key={r.id ?? i}
+                        >
+                            <div>
+                                {/* Show show/movie name and review title */}
+                                <strong>
+                                    {r.show ||
+                                        r.movie ||
+                                        r.showName ||
+                                        "Movie/TV Show"}
+                                </strong>
+                                {": "}
+                                {r.title || "Untitled Review"}
 
-                                    {/* Show star rating */}
-                                    <div className="stars">
-                                        {"★".repeat(
-                                            Math.max(0, Math.min(5, Number(r.rating) || 0))
-                                        )}
-                                        {"☆".repeat(
-                                            5 - Math.max(0, Math.min(5, Number(r.rating) || 0))
-                                        )}
-                                    </div>
-
-                                    {/* NEW: Show the review body */}
-                                    <p className="review-body">
-                                        {r.text || r.body || r.reviewText || "No review text available."}
-                                    </p>
+                                {/* Star rating */}
+                                <div className="stars">
+                                    {"★".repeat(
+                                        Math.max(
+                                            0,
+                                            Math.min(
+                                                5,
+                                                Number(r.rating) || 0
+                                            )
+                                        )
+                                    )}
+                                    {"☆".repeat(
+                                        5 -
+                                        Math.max(
+                                            0,
+                                            Math.min(
+                                                5,
+                                                Number(r.rating) || 0
+                                            )
+                                        )
+                                    )}
                                 </div>
-                            ) : (
-                                "Insert Review Here"
-                            )}
+
+                                {/* Date watched */}
+                                {r.date && (
+                                    <p className="review-date">
+                                        Date watched: {r.date}
+                                    </p>
+                                )}
+
+                                {/* Spoiler warning */}
+                                {r.spoilers && (
+                                    <p className="spoiler-warning">
+                                        ⚠ Contains spoilers
+                                    </p>
+                                )}
+
+                                {/* Review body */}
+                                <p className="review-body">
+                                    {r.body ||
+                                        r.text ||
+                                        r.reviewText ||
+                                        "No review text available."}
+                                </p>
+
+                                {/* Review tags */}
+                                {Array.isArray(r.tags) &&
+                                    r.tags.length > 0 && (
+                                        <p className="review-tags">
+                                            Tags: {r.tags.join(", ")}
+                                        </p>
+                                    )}
+                            </div>
                         </div>
                     ))}
 
-                    {/* Link to the review page */}
-                    <Link
-                        to="/show/buffy-the-vampire-slayer/reviews"
-                        className="btn post-btn"
-                    >
-                        + Post
-                    </Link>
+                    {/* NEW: Empty state when no reviews exist */}
+                    {reviews.length === 0 && (
+                        <p className="review-body">
+                            You haven't posted any reviews yet.
+                        </p>
+                    )}
                 </div>
 
-                <div className="scroll-curl" />
+                {/* NEW: Toggle between four reviews and all reviews */}
+                {reviews.length > 4 && (
+                    <button
+                        type="button"
+                        className="reviews-toggle"
+                        onClick={() =>
+                            setShowAllReviews((previous) => !previous)
+                        }
+                        aria-expanded={showAllReviews}
+                    >
+                        {showAllReviews
+                            ? "See Less ▲"
+                            : "See All Reviews ▼"}
+                    </button>
+                )}
+
+                {/* Post button remains at the bottom */}
+                <Link
+                    to="/show/buffy-the-vampire-slayer/reviews"
+                    className="btn post-btn"
+                >
+                    + Post
+                </Link>
             </section>
         </main>
     );
