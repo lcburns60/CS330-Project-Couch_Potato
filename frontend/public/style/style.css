@@ -12,7 +12,7 @@
 
 :root {
     /* Colors */
-    --color-page: #587bb4;
+    --color-page:  #3f488a;
     --color-surface: #ffffff;
     --color-ink: #1a1a1a;
     --color-text: #171717;
@@ -21,7 +21,7 @@
     --color-logo: #ffff72;
     --color-icon: #cbe3f3;
 
-   /* CHANGED: Replaced Spectral with Inter */
+
     --font-body: "Inter", Arial, sans-serif;
 
     /* Shared dimensions */
@@ -50,7 +50,11 @@ html {
 body {
     margin: 0;
     min-height: 100vh;
-    background: var(--color-page);
+  
+   background: linear-gradient(338deg,rgba(63, 72, 138, 1) 0%, rgba(66, 72, 133, 1) 36%, rgba(88, 123, 180, 1) 77%);
+
+        background-attachment: fixed;
+
     color: var(--color-text);
     font-family: var(--font-body);
     font-size: 1rem;
@@ -86,12 +90,23 @@ ul {
    4. SHARED ICONS
    ================================================== */
 
+
+/* ==================================================
+   4. SHARED ICONS
+   ================================================== */
+
 .icon {
     width: 70%;
     height: 70%;
     fill: currentColor;
     display: block;
 }
+
+/* Slightly enlarge Library bookmark without changing button */
+.library-icon {
+    transform: scale(1.2);
+}
+
 
 
 /* ==================================================
@@ -447,10 +462,11 @@ header {
     flex-direction: column;
     align-items: center;
     gap: 14px;
+    
 }
 
 .account-settings-page .account-actions button {
-    width: min(380px, 90vw);
+    width: min(400px, 90vw);
     min-height: 60px;
     padding: 14px 20px;
     font-size: 1.2rem;
@@ -458,6 +474,7 @@ header {
     text-align: center;
     box-sizing: border-box;
     cursor: pointer;
+    border-radius:15px;
 }
 
 
@@ -528,16 +545,17 @@ header {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 14px;
+    gap: 20px;
 }
 
 .login-page .login-actions button {
-    width: min(380px, 90vw);
+    width: min(400px, 90vw);
     min-height: 60px;
-    padding: 14px 20px;
+    padding: 20px 20px;
     font-size: 1.2rem;
     font-weight: 500;
     text-align: center;
     box-sizing: border-box;
     cursor: pointer;
+    border-radius:15px;
 }

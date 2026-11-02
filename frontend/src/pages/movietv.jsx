@@ -95,7 +95,17 @@ export default function MovieTv() {
                                 );
                             }}
                         >
-                            <span className="bookmark-symbol">♧</span>
+                        <span className="bookmark-symbol">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path
+                                    d="M8 5.5h8v13l-4-3.4-4 3.4z"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="1.6"
+                                    strokeLinejoin="round"
+                                />
+                            </svg>
+                        </span>
                         </button>
 
                         <p>
