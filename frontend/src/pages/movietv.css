@@ -95,7 +95,18 @@
 }
 
 .bookmark-symbol {
-    transform: rotate(180deg);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    color: white;
+}
+
+.bookmark-symbol svg {
+    width: 40px;
+    height: 40px;
+    display: block;
 }
 
 .clock-symbol {
