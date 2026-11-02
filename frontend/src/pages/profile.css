@@ -30,6 +30,7 @@
     background: #cfcfcf;
 }
 
+/* Search Personal Library */
 .account-page .btn.wide {
     align-self: flex-start;
     margin-top: 48px;
@@ -43,7 +44,6 @@
     display: flex;
     flex-direction: column;
     min-width: 0;
-
     padding-top: 30px;
 }
 
@@ -117,7 +117,6 @@
     );
 }
 
-/* Shared styling for displayed bio and editing textarea */
 .account-page .bio-text,
 .account-page .bio-box textarea {
     box-sizing: border-box;
@@ -125,11 +124,7 @@
     height: 280px;
     padding: 24px 35px;
 
-    /* Text starts at the top-left */
     text-align: left;
-    vertical-align: top;
-
-    /* Black text */
     color: #000;
 
     background: #d9d9d9;
@@ -138,7 +133,6 @@
     font-size: 1.4rem;
     line-height: 1.5;
 
-    /* Preserve decorative cut corners */
     clip-path: polygon(
         0 0,
         calc(100% - 55px) 0,
@@ -174,10 +168,8 @@
     display: flex;
     align-items: center;
     gap: 10px;
-
     align-self: flex-start;
     margin-left: 0;
-
     margin-top: auto;
     padding-top: 90px;
 }
@@ -208,7 +200,6 @@
     width: 100%;
     min-width: 0;
 
-    /* Fixed-height panel with its own review scrolling */
     height: calc(100vh - 72px);
     max-height: 850px;
     min-height: 400px;
@@ -216,7 +207,6 @@
     display: flex;
     flex-direction: column;
 
-    /* Preserved: offset the panel to the right */
     margin-left: 10px;
     margin-right: -24px;
 }
@@ -240,12 +230,12 @@
     font-weight: 400;
 }
 
-/* Remove the old scroll curl */
+/* Remove old scroll curl */
 .account-page .scroll-top::after {
     content: none;
 }
 
-/* Only the reviews list scrolls */
+/* Independently scrollable review list */
 .account-page .scroll-body {
     background: #fff;
     border: none;
@@ -268,9 +258,9 @@
     scrollbar-gutter: stable;
 }
 
-/* Gray review cards */
+/* Individual review cards */
 .account-page .review-card {
-    position: static;
+    position: relative;
     flex-shrink: 0;
     width: 94%;
     margin: 0 auto;
@@ -279,7 +269,9 @@
     background: #d9d9d9;
     border: 1px solid #222;
     border-radius: 18px;
-    padding: 20px 24px;
+
+    /* Extra top padding makes room for trash icon */
+    padding: 30px 24px 20px;
 
     font-size: 1.2rem;
     text-align: center;
@@ -336,7 +328,42 @@
     overflow-wrap: anywhere;
 }
 
-/* See All / See Less */
+/* ==================================================
+   DELETE REVIEW TRASH ICON
+   ================================================== */
+
+.account-page .delete-review-btn {
+    position: absolute;
+    top: 10px;
+    right: 14px;
+
+    background: transparent;
+    border: none;
+    padding: 4px;
+
+    font-size: 1.2rem;
+    color: #555;
+    cursor: pointer;
+
+    transition:
+        color 0.2s ease,
+        transform 0.2s ease;
+}
+
+.account-page .delete-review-btn:hover {
+    color: #a12626;
+    transform: scale(1.15);
+}
+
+.account-page .delete-review-btn:focus-visible {
+    outline: 2px solid #8b3333;
+    outline-offset: 3px;
+}
+
+/* ==================================================
+   SEE ALL / SEE LESS
+   ================================================== */
+
 .account-page .reviews-toggle {
     flex-shrink: 0;
     align-self: center;
@@ -361,7 +388,10 @@
     outline-offset: 3px;
 }
 
-/* Post button remains outside the scrolling list */
+/* ==================================================
+   POST BUTTON
+   ================================================== */
+
 .account-page .post-btn {
     flex-shrink: 0;
     display: block;
@@ -424,7 +454,6 @@
         gap: 10px;
     }
 
-    /* Keep the larger bio comfortable on smaller screens */
     .account-page .bio-box {
         margin-top: 32px;
     }
@@ -451,7 +480,7 @@
 
     .account-page .review-card {
         width: 100%;
-        padding: 18px 12px;
+        padding: 30px 12px 18px;
         font-size: 1.05rem;
     }
 }
