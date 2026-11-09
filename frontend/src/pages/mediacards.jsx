@@ -1,3 +1,6 @@
+import {Link} from "react-router-dom";
+import Icon from "../components/Icon";
+
 export default function MediaCards({sections = [], sectionTitle, items = []}) {
     const definitions = sections.length ? sections : [{title: sectionTitle}];
     return (
@@ -14,7 +17,18 @@ export default function MediaCards({sections = [], sectionTitle, items = []}) {
                         {Array.from(
                             {length: Math.max(0, 5 - (section.items || items).length)},
                             (_, index) => (
-                                <li className="card" key={`placeholder-${index}`} />
+                                <li className="card" key={`placeholder-${index}`}>
+                                    <Link
+                                        className="nav-btn nav-btn--circle"
+                                        to="/shows/buffy-the-vampire-slayer"
+                                    >
+                                        <Icon
+                                            className="icon library-icon"
+                                            name="bookmark"
+                                            title="Saved"
+                                        />
+                                    </Link>
+                                </li>
                             )
                         )}
                     </ul>

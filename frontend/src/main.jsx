@@ -30,8 +30,10 @@ const publicRoutes = [];
 
 const protectedRoutes = [
     {path: "search", element: <SearchPage />},
-    {path: "movie-tv", element: <MovieTv />},
-    {path: "show/buffy-the-vampire-slayer/reviews", element: <ReviewPage />},
+    {path: "shows/:slug/reviews/new", element: <ReviewPage />},
+    {path: "movies/:slug/reviews/new", element: <ReviewPage />},
+    {path: "shows/:slug", element: <MovieTv />},
+    {path: "movies/:slug", element: <MovieTv />},
     {path: "home", element: <HomePage />},
     {path: "account", element: <AccountPage />},
     {path: "profile/bobbyhill", element: <ProfilePage />},

@@ -43,18 +43,6 @@ export default function PageHeader() {
                                 <Icon name="search" title="Search" />
                             </Link>
                         </li>
-
-                        {/* Reviews - outlined star */}
-                        <li>
-                            <Link
-                                className="nav-btn"
-                                to="/show/buffy-the-vampire-slayer/reviews"
-                                aria-label="Reviews"
-                                title="Reviews"
-                            >
-                                <Icon name="reviews" title="Search" />
-                            </Link>
-                        </li>
                     </ul>
                 </nav>
             </div>

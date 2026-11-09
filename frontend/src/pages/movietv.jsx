@@ -1,5 +1,5 @@
 import React, {useState} from "react";
-import {useNavigate} from "react-router-dom";
+import {Link, useNavigate} from "react-router-dom";
 
 import ReviewCard from "../components/ReviewCard";
 
@@ -229,9 +229,7 @@ export default function MovieTv() {
                     )}
 
                     <div className="review-controls">
-                        <button type="button" onClick={() => setShowReviewForm(true)}>
-                            + Post
-                        </button>
+                        <Link to="/shows/buffy-the-vampire-slayer/reviews/new">+ Post</Link>
 
                         <button
                             type="button"
