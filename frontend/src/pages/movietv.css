@@ -27,8 +27,8 @@
 }
 
 .movie-poster {
-    width: 100%;
-    height: 308px;
+    width: 80%;
+    height: 300px;
     flex-shrink: 0;
     display: flex;
     justify-content: center;
@@ -38,6 +38,13 @@
     box-sizing: border-box;
     font-family: Georgia, serif;
     font-size: 22px;
+}
+
+/* Sorry, need to add another coding block for movie poster because Brad Pitt's face was too big */
+.movie-poster img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: cover;
 }
 
 .movie-title {

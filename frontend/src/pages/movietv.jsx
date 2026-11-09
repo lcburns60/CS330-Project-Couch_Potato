@@ -1,12 +1,26 @@
-import React, {useState} from "react";
-import {useNavigate} from "react-router-dom";
+import React, {useEffect, useState} from "react";
+import {useNavigate, useSearchParams} from "react-router-dom";
 
 import ReviewCard from "../components/ReviewCard";
 
 import "./movietv.css";
 
+// import environment variables for TMDB API key and image base URL
+const TMDB_API_KEY = import.meta.env.VITE_TMDB_API_KEY;
+const IMG_BASE_URL = "https://image.tmdb.org/t/p/original";
+
 export default function MovieTv() {
     const navigate = useNavigate();
+
+    // get search parameters from the URL for type and id
+    const [searchParams] = useSearchParams();
+    const type = searchParams.get("type") || "movie";
+    const id = searchParams.get("id") || "550"; // I put 550 in as a placeholder, it's █████ ████. Rule 1: You do not talk about it.
+
+    // fetch media details from TMDB API based on type and id
+    const [media, setMedia] = useState(null);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
 
     const [bookmarked, setBookmarked] = useState(false);
     const [watchlisted, setWatchlisted] = useState(false);
@@ -45,6 +59,58 @@ export default function MovieTv() {
     const [reviewRating, setReviewRating] = useState("5");
     const [reviewText, setReviewText] = useState("");
 
+    // fetch media details from TMDB API based on type and id
+    useEffect(() => {
+        // prevent updating state after component unmounts
+        let cancelled = false;
+
+        // check if the component is still mounted before updating state
+        const fetchMedia = async () => {
+            setLoading(true);
+            setError("");
+            // start fetching media details
+            try {
+                // fetch media details from TMDB API
+                const response = await fetch(
+                    `https://api.themoviedb.org/3/${type}/${id}?api_key=${TMDB_API_KEY}&append_to_response=credits`
+                );
+                // check if the component is still mounted before updating state
+                if (!response.ok) {
+                    throw new Error("Failed to fetch media details");
+                }
+                const data = await response.json();
+                if (!cancelled)
+                {
+                    setMedia(data);
+                }
+                // make sure to catch errors and handle them gracefully
+            } catch (error) {
+                if (!cancelled) 
+                    {
+                        setError(error.message);
+                    }
+            } finally {
+                if (!cancelled)
+                {
+                    setLoading(false);
+                }
+            }
+        };
+
+        fetchMedia();
+        // cleanup function to prevent state updates after unmount
+        return () => {
+            cancelled = true;
+        };
+    }, [type, id]);
+
+    // extract and format media details for display
+    const title = media?.title || media?.name || "Movie/Show name";
+    const year = (media?.release_date || media?.first_air_date || "").slice(0, 4);
+    const genres = media?.genres?.map(genre => genre.name).join(", ");
+    const cast = media?.credits?.cast?.slice(0, 10).map(actor => actor.name).join(", ");
+    const rating = media?.vote_average ? `${media.vote_average.toFixed(1)} / 10` : "N/A";
+
     function submitReview(event) {
         event.preventDefault();
 
@@ -77,10 +143,17 @@ export default function MovieTv() {
             <div className="movie-tv-layout">
                 <section className="movie-poster-column">
                     <div className="movie-poster">
-                        <span>Poster</span>
+                        {media?.poster_path ? (
+                            <img
+                                src={`${IMG_BASE_URL}${media.poster_path}`}
+                                alt={`${title} poster`}
+                            />
+                        ) : (
+                            <span>Poster</span>
+                        )}
                     </div>
 
-                    <h2 className="movie-title">Movie/Show name</h2>
+                    <h2 className="movie-title">{title}</h2>
 
                     <div className="movie-action">
                         <button
@@ -132,20 +205,24 @@ export default function MovieTv() {
                     <div className="movie-info">
                         <h1>Movie/TV Info</h1>
 
+                        {loading ? <p>Loading...</p> : null}
+                        {error && <p>{error}</p>}
+
+                        {/* Movie details section */}
                         <p>
-                            <strong>Rating:</strong>
+                            <strong>Rating:</strong> {rating}
                         </p>
                         <p>
-                            <strong>Genre:</strong>
+                            <strong>Genre:</strong> {genres}
                         </p>
                         <p>
-                            <strong>Release Year:</strong>
+                            <strong>Release Year:</strong> {year}
                         </p>
                         <p>
-                            <strong>Synopsis:</strong>
+                            <strong>Synopsis:</strong> {media?.overview}
                         </p>
                         <p>
-                            <strong>Cast:</strong>
+                            <strong>Cast:</strong> {cast}
                         </p>
                     </div>
 
