@@ -107,9 +107,7 @@ export default function ReviewPage() {
                         />
                         <label htmlFor="does-contain-spoilers">Contains Spoilers</label>
                     </p>
-                    <button type="submit" className="post">
-                        Post review
-                    </button>
+                    <button type="submit">Post review</button>
                     {saved && (
                         <p className="saved" role="status">
                             {saved === true ? "Review saved!" : saved}

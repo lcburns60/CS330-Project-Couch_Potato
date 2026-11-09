@@ -58,9 +58,7 @@ export default function SignUpPage() {
                             {error}
                         </p>
                     )}
-                    <button type="submit" className="login-submit">
-                        Create account
-                    </button>
+                    <button type="submit">Create account</button>
                     <Link to="/login">Already have an account?</Link>
                 </form>
             </section>

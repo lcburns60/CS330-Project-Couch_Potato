@@ -12,30 +12,6 @@
     color: #111;
 }
 
-/* Shared buttons */
-.account-page .btn {
-    background: #d9d9d9;
-    border: 1px solid #555;
-    border-radius: 10px;
-    padding: 10px 22px;
-    font: inherit;
-    font-size: 1.5rem;
-    color: #111;
-    text-decoration: none;
-    text-align: center;
-    cursor: pointer;
-}
-
-.account-page .btn:hover {
-    background: #cfcfcf;
-}
-
-/* Search Personal Library */
-.account-page .btn.wide {
-    align-self: flex-start;
-    margin-top: 48px;
-}
-
 /* ==================================================
    PROFILE COLUMN
    ================================================== */
@@ -90,12 +66,6 @@
     margin-bottom: 18px;
     max-width: 100%;
     box-sizing: border-box;
-}
-
-.account-page .btn-row {
-    display: flex;
-    gap: 22px;
-    flex-wrap: wrap;
 }
 
 /* ==================================================
@@ -336,28 +306,7 @@
     position: absolute;
     top: 10px;
     right: 14px;
-
-    background: transparent;
-    border: none;
-    padding: 4px;
-
-    font-size: 1.2rem;
-    color: #555;
-    cursor: pointer;
-
-    transition:
-        color 0.2s ease,
-        transform 0.2s ease;
-}
-
-.account-page .delete-review-btn:hover {
-    color: #a12626;
-    transform: scale(1.15);
-}
-
-.account-page .delete-review-btn:focus-visible {
-    outline: 2px solid #8b3333;
-    outline-offset: 3px;
+    color: darkred;
 }
 
 /* ==================================================
@@ -376,7 +325,6 @@
     text-decoration: underline;
     font: inherit;
     font-size: 1rem;
-    cursor: pointer;
 }
 
 .account-page .reviews-toggle:hover {
@@ -386,20 +334,6 @@
 .account-page .reviews-toggle:focus-visible {
     outline: 2px solid #333;
     outline-offset: 3px;
-}
-
-/* ==================================================
-   POST BUTTON
-   ================================================== */
-
-.account-page .post-btn {
-    flex-shrink: 0;
-    display: block;
-    width: 100%;
-    box-sizing: border-box;
-    margin: 8px 0 0;
-    padding: 10px;
-    font-size: 1.4rem;
 }
 
 /* ==================================================
@@ -445,15 +379,6 @@
         font-size: 1.4rem;
     }
 
-    .account-page .btn {
-        font-size: 1.1rem;
-        padding: 9px 14px;
-    }
-
-    .account-page .btn-row {
-        gap: 10px;
-    }
-
     .account-page .bio-box {
         margin-top: 32px;
     }
@@ -463,10 +388,6 @@
         height: 250px;
         padding: 20px 35px;
         font-size: 1.1rem;
-    }
-
-    .account-page .btn.wide {
-        margin-top: 36px;
     }
 
     .account-page .scroll {

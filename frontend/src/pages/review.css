@@ -100,7 +100,6 @@
     margin: 0;
     background: #d9d9d9;
     border: 2px solid #555;
-    cursor: pointer;
     flex-shrink: 0;
 }
 .review-page input[type="checkbox"]:checked {
@@ -173,7 +172,6 @@
     background: none;
     border: 0;
     padding: 0;
-    cursor: pointer;
 }
 .review-page .star svg {
     width: 62px;
@@ -187,17 +185,6 @@
     fill: #f6d43c;
 }
 
-/* submit button and saved message */
-.review-page .post {
-    margin-top: 8px;
-    padding: 8px 18px;
-    font: inherit;
-    font-weight: 700;
-    color: #333;
-    background: #eee;
-    border: 1px solid #888;
-    cursor: pointer;
-}
 .review-page .saved {
     color: #167a2f;
     font-weight: 700;

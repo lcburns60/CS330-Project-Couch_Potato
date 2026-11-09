@@ -1,6 +1,7 @@
 import {useState} from "react";
 import {Link} from "react-router-dom";
 
+import Icon from "../components/Icon";
 import ReviewCard from "../components/ReviewCard";
 import {loadReviews} from "../utils/reviews";
 
@@ -94,13 +95,12 @@ export default function ProfilePage() {
                             <h1>{profile.username}</h1>
                         )}
                         <div className="btn-row">
-                            <button type="button" className="btn" onClick={toggleEdit}>
+                            <button type="button" onClick={toggleEdit}>
                                 {editing ? "Save Profile" : "Edit Profile"}
                             </button>
 
                             <button
                                 type="button"
-                                className="btn"
                                 onClick={() => {
                                     if (editing)
                                         localStorage.setItem("profile", JSON.stringify(profile));
@@ -131,9 +131,7 @@ export default function ProfilePage() {
                 </div>
 
                 {/* SEARCH PERSONAL LIBRARY */}
-                <button type="button" className="btn wide">
-                    Search Personal Library
-                </button>
+                <button type="button">Search Personal Library</button>
 
                 {/* ACCOUNT DETAILS */}
                 <div className="account-details">
@@ -141,9 +139,7 @@ export default function ProfilePage() {
                         ?
                     </span>
 
-                    <button type="button" className="btn">
-                        Account Details
-                    </button>
+                    <button type="button">Account Details</button>
                 </div>
             </section>
 
@@ -168,7 +164,7 @@ export default function ProfilePage() {
                                     aria-label="Delete review"
                                     title="Delete review"
                                 >
-                                    🗑
+                                    <Icon name="trash" />
                                 </button>
 
                                 <div>

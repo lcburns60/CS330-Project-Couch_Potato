@@ -84,45 +84,11 @@
     flex-wrap: wrap;
 }
 
-.btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    text-decoration: none;
-    width: var(--landing-btn-width);
-    height: var(--landing-btn-height);
-    background: var(--landing-color-btn-bg);
-    border: 1px solid var(--landing-color-btn-border);
-    border-radius: var(--landing-btn-radius);
-    font-family: var(--landing-font-body);
-    font-size: 32px;
-    font-weight: 700;
-    color: var(--landing-color-text);
-    cursor: pointer;
-    transition:
-        background 0.15s ease,
-        transform 0.1s ease;
-}
-
-.btn:hover {
-    background: #e6e6e6;
-}
-.btn:active {
-    transform: scale(0.98);
-}
-.btn:focus-visible {
-    outline: 3px solid var(--landing-color-blue);
-    outline-offset: 3px;
-}
-
 /* ---------- Small screens ---------- */
 @media (max-width: 600px) {
     :root {
         --landing-btn-width: 200px;
         --landing-btn-height: 80px;
-    }
-    .btn {
-        font-size: 26px;
     }
     .actions {
         gap: 20px;

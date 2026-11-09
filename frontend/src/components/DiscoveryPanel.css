@@ -1,0 +1,7 @@
+.category-tabs button:has(.icon) {
+    flex-basis: 0;
+}
+
+#discovery-search-input {
+    margin: 4px;
+}

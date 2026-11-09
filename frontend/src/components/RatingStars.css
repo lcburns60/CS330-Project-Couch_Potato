@@ -1,0 +1,7 @@
+.rating-stars button[aria-checked="false"] {
+    color-scheme: only light;
+}
+
+.rating-stars button[aria-checked="true"] {
+    color-scheme: only dark;
+}

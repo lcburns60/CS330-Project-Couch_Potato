@@ -62,7 +62,7 @@ export default function PageHeader() {
                 <Link className="profile-icon" to="/account" aria-label="Account">
                     Icon
                 </Link>
-                <button className="header-logout" type="button" onClick={logout}>
+                <button type="button" onClick={logout}>
                     Sign out
                 </button>
             </div>

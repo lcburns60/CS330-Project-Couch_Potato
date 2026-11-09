@@ -2,9 +2,11 @@ import {Link} from "react-router-dom";
 
 import Icon from "./Icon";
 
+import "./DiscoveryPanel.css";
+
 export const categories = [
-    {label: "Movies", to: "/movie-tv"},
-    {label: "TV", to: "/movie-tv"},
+    {label: "Movies"},
+    {label: "TV"},
     {label: "Streaming Services"},
     {label: "New & Popular"},
     {label: "Comedy"},
@@ -16,30 +18,27 @@ export default function DiscoveryPanel({showSearch = false, activeCategory, onCa
         <section className="search-panel" aria-label="Search">
             {showSearch ? (
                 <>
-                    <button
-                        className="search-btn"
-                        type="submit"
-                        form="discovery-search"
-                        aria-label="Search"
-                    >
-                        <Icon name="search" />
-                    </button>
-                    <input
-                        id="discovery-search-input"
-                        className="search-input"
-                        type="search"
-                        name="q"
-                        placeholder="Search titles"
-                        aria-label="Search titles"
-                    />
+                    <div className="category-tabs">
+                        <button type="submit" form="discovery-search" aria-label="Search">
+                            <Icon name="search" />
+                        </button>
+                        <input
+                            id="discovery-search-input"
+                            className="search-input"
+                            type="search"
+                            name="q"
+                            placeholder="Search titles"
+                            aria-label="Search titles"
+                        />
+                    </div>
                 </>
             ) : (
                 <span />
             )}
-            <button className="filter-btn" type="button" aria-label="Filters">
-                <Icon name="sliders" />
-            </button>
             <div className="category-tabs" role="group" aria-label="Categories">
+                <button type="button" aria-label="Filters">
+                    <Icon name="sliders" />
+                </button>
                 {categories.map((category) =>
                     category.to ? (
                         <Link

@@ -1,3 +1,5 @@
+import "./RatingStars.css";
+
 export default function RatingStars({rating = 0, interactive = false, onChange, size = "medium"}) {
     const stars = [1, 2, 3, 4, 5];
     if (!interactive)
