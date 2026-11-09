@@ -1,13 +1,15 @@
 import React, {useState} from "react";
-import {Link, useNavigate} from "react-router-dom";
+import {Link, useNavigate, useParams} from "react-router-dom";
 
 import ReviewCard from "../components/ReviewCard";
 
 import "./movietv.css";
+import {threeAmMoment} from "../utils/databaseOfMakeBelieve";
 
 export default function MovieTv() {
     const navigate = useNavigate();
-
+    let slug = useParams().slug;
+    let media = threeAmMoment(slug);
     const [bookmarked, setBookmarked] = useState(false);
     const [watchlisted, setWatchlisted] = useState(false);
     const [showReviewForm, setShowReviewForm] = useState(false);
@@ -80,7 +82,7 @@ export default function MovieTv() {
                         <span>Poster</span>
                     </div>
 
-                    <h2 className="movie-title">Movie/Show name</h2>
+                    <h2 className="movie-title">{media.title}</h2>
 
                     <div className="movie-action">
                         <button
@@ -143,19 +145,19 @@ export default function MovieTv() {
                         <h1>Movie/TV Info</h1>
 
                         <p>
-                            <strong>Rating:</strong>
+                            <strong>Rating: {media.rating}</strong>
                         </p>
                         <p>
-                            <strong>Genre:</strong>
+                            <strong>Genre: {media.genre}</strong>
                         </p>
                         <p>
-                            <strong>Release Year:</strong>
+                            <strong>Release Year: {media.year}</strong>
                         </p>
                         <p>
-                            <strong>Synopsis:</strong>
+                            <strong>Synopsis: {media.synopsis}</strong>
                         </p>
                         <p>
-                            <strong>Cast:</strong>
+                            <strong>Cast: {media.cast}</strong>
                         </p>
                     </div>
 
