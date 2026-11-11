@@ -1,0 +1,117 @@
+tmdb_provider_id,tmdb_provider_name,source_system,external_provider_id,external_provider_name,wm_host_source_id,wm_host_source_name,relationship_type,confidence,notes
+8,Netflix,SG,1,Netflix,,,direct,high,Direct Netflix mapping.
+8,Netflix,WM,203,Netflix,,,direct,high,Direct Netflix mapping.
+9,Amazon Prime Video,SG,11,Prime Video,,,direct,high,Prime Video standalone subscription.
+9,Amazon Prime Video,WM,26,Prime Video,,,direct,high,Prime Video standalone subscription.
+11,MUBI,WM,181,MUBI,,,direct,high,MUBI direct subscription.
+15,Hulu,SG,3,Hulu,,,direct,high,Hulu availability can be satisfied by standalone Hulu or a SG bundle; WM 634 is Hulu on Disney+.
+15,Hulu,SG,4,Disney+ and Hulu bundle,,,bundle_component,high,Hulu availability can be satisfied by standalone Hulu or a SG bundle; WM 634 is Hulu on Disney+.
+15,Hulu,SG,5,"Disney+, Hulu, and HBO Max bundle",,,bundle_component,high,Hulu availability can be satisfied by standalone Hulu or a SG bundle; WM 634 is Hulu on Disney+.
+15,Hulu,SG,14,"Disney+, Hulu, and ESPN bundle",,,bundle_component,high,Hulu availability can be satisfied by standalone Hulu or a SG bundle; WM 634 is Hulu on Disney+.
+15,Hulu,WM,157,Hulu,,,direct,high,Hulu availability can be satisfied by standalone Hulu or a SG bundle; WM 634 is Hulu on Disney+.
+15,Hulu,WM,634,Hulu on Disney+,372,Disney+,channel_route,high,Hulu availability can be satisfied by standalone Hulu or a SG bundle; WM 634 is Hulu on Disney+.
+25,Fandor,WM,125,Fandor,,,direct,high,Fandor direct subscription.
+34,MGM Plus,WM,108,MGM+,,,direct,high,MGM+ direct subscription.
+43,Starz,WM,232,STARZ,,,direct,high,STARZ direct subscription.
+87,Acorn TV,WM,17,Acorn TV,,,direct,high,Acorn TV direct subscription.
+99,Shudder,WM,252,Shudder,,,direct,high,Shudder direct subscription.
+100,GuideDoc,WM,401,GuideDoc,,,direct,high,GuideDoc direct subscription.
+143,Sundance Now,WM,268,SundanceNow Doc Club,,,direct,Confirmed,"(VERIFIED) TMDB Sundance Now vs WM SundanceNow Doc Club naming; likely service-family match, verify."
+151,BritBox,WM,376,Britbox,,,direct,high,BritBox direct subscription.
+175,Netflix Kids,SG,1,Netflix,,,brand_variant,Confirmed,"Netflix Kids is a TMDB label, not a separately priced SubscriptionGauge plan; map to Netflix at brand level."
+175,Netflix Kids,WM,203,Netflix,,,brand_variant,Confirmed,"Netflix Kids is a TMDB label, not a separately priced SubscriptionGauge plan; map to Netflix at brand level."
+188,YouTube Premium,SG,16,YouTube Premium,,,direct,high,YouTube Premium standalone.
+188,YouTube Premium,WM,368,Youtube Premium,,,direct,high,YouTube Premium standalone.
+190,Curiosity Stream,WM,421,Curiosity Stream,,,direct,high,Curiosity Stream direct subscription.
+191,Kanopy,WM,367,Kanopy,,,direct,high,Kanopy subscription/access provider.
+196,AcornTV Amazon Channel,WM,18,Acorn TV (Via Amazon Prime),24,Amazon,channel_route,high,Acorn TV through Amazon Prime.
+197,BritBox Amazon Channel,WM,377,Britbox (Via Amazon Prime),24,Amazon,channel_route,high,BritBox through Amazon Prime.
+199,Fandor Amazon Channel,WM,126,Fandor (Via Amazon Prime),24,Amazon,channel_route,high,Fandor through Amazon Prime.
+204,Shudder Amazon Channel,WM,253,Shudder (Via Amazon Prime),24,Amazon,channel_route,high,Shudder through Amazon Prime.
+205,Sundance Now Amazon Channel,WM,269,SundanceNow Doc Club (Via Amazon Prime),24,Amazon,channel_route,Confirmed,(VERIFIED)Sundance Now through Amazon Prime; WM calls it SundanceNow Doc Club.
+212,Hoopla,WM,390,Hoopla,,,direct,high,Hoopla subscription/access provider.
+258,Criterion Channel,WM,366,The Criterion Channel,,,direct,high,The Criterion Channel direct subscription.
+260,WWE Network,WM,318,WWE Network,,,direct,high,WWE Network subscription.
+283,Crunchyroll,WM,80,Crunchyroll Premium,,,direct,high,Crunchyroll direct subscription.
+289,Cinemax Amazon Channel,WM,68,Cinemax (Via Amazon Prime),24,Amazon,channel_route,high,Cinemax through Amazon Prime.
+294,PBS Masterpiece Amazon Channel,WM,485,PBS Masterpiece (Via Amazon Prime),24,Amazon,channel_route,high,PBS Masterpiece through Amazon Prime.
+299,Sling TV Orange and Blue,SG,15,Sling TV,,,plan_variant,high,Sling TV Orange and Blue is a plan variant of Sling TV; Watchmode lists the general Sling TV source.
+299,Sling TV Orange and Blue,WM,519,Sling TV,,,plan_variant,high,Sling TV Orange and Blue is a plan variant of Sling TV; Watchmode lists the general Sling TV source.
+309,Sun Nxt,WM,433,Sun Nxt,,,direct,high,Sun Nxt direct subscription.
+331,FlixFling,WM,399,FlixFling,,,direct,high,FlixFling direct subscription.
+337,Disney Plus,SG,2,Disney+,,,direct,high,Disney+ availability can be satisfied by standalone Disney+ or a SG bundle containing Disney+.
+337,Disney Plus,SG,4,Disney+ and Hulu bundle,,,bundle_component,high,Disney+ availability can be satisfied by standalone Disney+ or a SG bundle containing Disney+.
+337,Disney Plus,SG,5,"Disney+, Hulu, and HBO Max bundle",,,bundle_component,high,Disney+ availability can be satisfied by standalone Disney+ or a SG bundle containing Disney+.
+337,Disney Plus,SG,14,"Disney+, Hulu, and ESPN bundle",,,bundle_component,high,Disney+ availability can be satisfied by standalone Disney+ or a SG bundle containing Disney+.
+337,Disney Plus,WM,372,Disney+,,,direct,high,Disney+ availability can be satisfied by standalone Disney+ or a SG bundle containing Disney+.
+344,Rakuten Viki,WM,471,Rakuten Viki,,,direct,high,Rakuten Viki direct subscription.
+350,Apple TV,SG,10,Apple TV,,,direct,high,"TMDB Apple TV is treated as the Apple TV+ subscription, not Apple TV Store (rental/purchase)."
+350,Apple TV,WM,371,AppleTV+,,,direct,high,"TMDB Apple TV is treated as the Apple TV+ subscription, not Apple TV Store (rental/purchase)."
+386,Peacock Premium,SG,8,Peacock,,,plan_variant,high,Peacock Premium; Watchmode source is provider-level and does not distinguish SG plan prices.
+386,Peacock Premium,WM,389,Peacock Premium,,,plan_variant,high,Peacock Premium; Watchmode source is provider-level and does not distinguish SG plan prices.
+387,Peacock Premium Plus,SG,8,Peacock,,,plan_variant,Confirmed,"Peacock Premium Plus; WM list has no separate standalone Premium Plus source ID, so 389 is a brand-level fallback."
+387,Peacock Premium Plus,WM,389,Peacock Premium,,,plan_variant,Confirmed,"Peacock Premium Plus; WM list has no separate standalone Premium Plus source ID, so 389 is a brand-level fallback."
+427,Mhz Choice,WM,479,MHz Choice,,,direct,high,MHz Choice direct subscription.
+430,HiDive,WM,420,HiDive,,,direct,high,HIDIVE direct subscription.
+432,Flix Premiere,WM,422,Flix Premiere,,,direct,high,Flix Premiere direct subscription.
+464,Kocowa,WM,470,Kocowa,,,direct,high,Kocowa direct subscription.
+520,Discovery +,SG,9,discovery+,,,direct,high,Discovery+ standalone.
+520,Discovery +,WM,445,Discovery+,,,direct,high,Discovery+ standalone.
+526,AMC+,WM,378,AMC+,,,direct,high,AMC+ direct subscription.
+528,AMC+ Amazon Channel,WM,613,AMC+ Amazon Channel,24,Amazon,channel_route,high,AMC+ through Amazon Channel.
+546,WOW Presents Plus,WM,540,WOW Presents Plus,,,direct,high,WOW Presents Plus direct subscription.
+582,Paramount+ Amazon Channel,WM,489,Paramount+ (Via Amazon Prime),24,Amazon,channel_route,Confirmed,
+583,MGM+ Amazon Channel,WM,375,MGM+ (Via Amazon Prime),24,Amazon,channel_route,high,MGM+ through Amazon Prime.
+584,Discovery+ Amazon Channel,WM,493,Discovery+ (Via Amazon Prime),24,Amazon,channel_route,Confirmed,Discovery+ through Amazon Channel; SG price is standalone discovery+ pricing.
+600,Shout! Factory Amazon Channel,WM,247,Shout! Factory TV (Via Amazon Prime),24,Amazon,channel_route,high,Shout! Factory through Amazon Prime.
+603,CuriosityStream Amazon Channel,WM,81,Curiosity Stream (Via Amazon Prime),24,Amazon,channel_route,high,Curiosity Stream through Amazon Prime.
+633,Paramount+ Roku Premium Channel,WM,732,Paramount+ Roku Channel,452,The Roku Channel,channel_route,Confirmed,
+634,Starz Roku Premium Channel,WM,731,STARZ Roku Channel,452,The Roku Channel,channel_route,high,STARZ through Roku Channel.
+635,AMC+ Roku Premium Channel,WM,736,AMC+ Roku Channel,452,The Roku Channel,channel_route,high,AMC+ through Roku Channel.
+636,MGM Plus Roku Premium Channel,WM,728,MGM+ Roku Channel,452,The Roku Channel,channel_route,high,MGM+ through Roku Channel.
+1718,ESPN,SG,13,ESPN,,,direct,Confirmed,Its all ESPN Select and ESPN Unlimited - same libraries. ESPN is a holdover from a name change
+1718,ESPN,SG,14,"Disney+, Hulu, and ESPN bundle",,,bundle_component,Confirmed,Its all ESPN Select and ESPN Unlimited - same libraries. ESPN is a holdover from a name change
+1718,ESPN,WM,521,ESPN+,,,direct,Confirmed,Its all ESPN Select and ESPN Unlimited - same libraries. ESPN is a holdover from a name change
+1768,ESPN Plus,SG,13,ESPN,,,direct,Confirmed,Its all ESPN Select and ESPN Unlimited - same libraries. ESPN is a holdover from a name change
+1768,ESPN Plus,SG,14,"Disney+, Hulu, and ESPN bundle",,,bundle_component,Confirmed,Its all ESPN Select and ESPN Unlimited - same libraries. ESPN is a holdover from a name change
+1768,ESPN Plus,WM,521,ESPN+,,,direct,Confirmed,Its all ESPN Select and ESPN Unlimited - same libraries. ESPN is a holdover from a name change
+1794,Starz Amazon Channel,WM,234,STARZ (Via Amazon Prime),24,Amazon,channel_route,high,STARZ through Amazon Prime.
+1796,Netflix Standard with Ads,SG,1,Netflix,,,plan_variant,high,TMDB identifies the ad-supported tier; Watchmode only identifies the overall Netflix source.
+1796,Netflix Standard with Ads,WM,203,Netflix,,,plan_variant,high,TMDB identifies the ad-supported tier; Watchmode only identifies the overall Netflix source.
+1809,Sling TV Orange,SG,15,Sling TV,,,plan_variant,high,Sling TV Orange; WM has both a specific Orange provider and a general Sling TV provider.
+1809,Sling TV Orange,WM,668,Sling TV Orange,,,plan_variant,high,Sling TV Orange; WM has both a specific Orange provider and a general Sling TV provider.
+1809,Sling TV Orange,WM,519,Sling TV,,,brand_variant,high,Sling TV Orange; WM has both a specific Orange provider and a general Sling TV provider.
+1825,HBO Max Amazon Channel,WM,490,HBO Max (Via Amazon Prime),24,Amazon,channel_route,Confirmed,
+1853,Paramount Plus Apple TV channel,WM,501,Paramount+ (Via Apple TV),522,Apple TV,channel_route,Confirmed,
+1854,AMC Plus Apple TV channel,WM,625,AMC Plus Apple TV Channel,522,Apple TV,channel_route,high,AMC+ through Apple TV Channel.
+1866,ViX Premium Amazon Channel,WM,644,ViX Premium Amazon Channel,24,Amazon,channel_route,high,ViX Premium through Amazon Channel.
+1899,HBO Max,SG,6,HBO Max,,,direct,Confirmed,"HBO Max availability can be satisfied by standalone HBO Max or the SG Disney+/Hulu/HBO Max bundle; WM 733 is a Max Roku Channel route, not the same billing route as the standalone plan."
+1899,HBO Max,SG,5,"Disney+, Hulu, and HBO Max bundle",,,bundle_component,Confirmed,"HBO Max availability can be satisfied by standalone HBO Max or the SG Disney+/Hulu/HBO Max bundle; WM 733 is a Max Roku Channel route, not the same billing route as the standalone plan."
+1899,HBO Max,WM,387,HBO Max,,,direct,Confirmed,"HBO Max availability can be satisfied by standalone HBO Max or the SG Disney+/Hulu/HBO Max bundle; WM 733 is a Max Roku Channel route, not the same billing route as the standalone plan."
+1899,HBO Max,WM,733,Max Roku Channel,452,The Roku Channel,channel_route,Confirmed,"HBO Max availability can be satisfied by standalone HBO Max or the SG Disney+/Hulu/HBO Max bundle; WM 733 is a Max Roku Channel route, not the same billing route as the standalone plan."
+1968,Crunchyroll Amazon Channel,WM,491,Crunchyroll Premium (Via Amazon Prime),24,Amazon,channel_route,high,Crunchyroll through Amazon Prime.
+2034,Acorn TV Apple TV channel,WM,647,Acorn TV Apple TV Channel,522,Apple TV,channel_route,high,Acorn TV Apple TV Channel.
+2057,HISTORY Vault Apple TV channel,WM,648,HISTORY Vault Apple TV Channel,522,Apple TV,channel_route,high,HISTORY Vault Apple TV Channel.
+2073,HISTORY Vault Amazon Channel,WM,148,HISTORY Vault (Via Amazon Prime),24,Amazon,channel_route,high,HISTORY Vault through Amazon Prime.
+2100,Amazon Prime Video with Ads,SG,11,Prime Video,,,plan_variant,Confirmed,TMDB ad-supported Prime Video variant; Watchmode list has only the general Prime Video source.
+2100,Amazon Prime Video with Ads,WM,26,Prime Video,,,plan_variant,Confirmed,TMDB ad-supported Prime Video variant; Watchmode list has only the general Prime Video source.
+2243,Apple TV Amazon Channel,WM,612,AppleTV+ Amazon Channel,24,Amazon,channel_route,Confirmed,
+2303,Paramount Plus Premium,SG,7,Paramount+,,,plan_variant,Confirmed,
+2303,Paramount Plus Premium,WM,444,Paramount+,,,plan_variant,Confirmed,
+2303,Paramount Plus Premium,WM,455,Paramount+ with Showtime,,,plan_variant,Confirmed,
+2358,Lionsgate+ Amazon Channel,WM,533,Lionsgate+ (Via Amazon Prime),24,Amazon,channel_route,high,Lionsgate+ through Amazon Prime.
+2390,Hidive Amazon Channel,WM,725,HIDIVE Amazon Channel,24,Amazon,channel_route,high,HIDIVE through Amazon Channel.
+2400,France Channel Amazon Channel,WM,777,France Channel Amazon Channel,24,Amazon,channel_route,high,France Channel through Amazon Channel.
+2413,Kocowa Amazon Channel,WM,664,Kocowa Amazon Channel,24,Amazon,channel_route,high,Kocowa through Amazon Channel.
+2431,PBS Living Amazon Channel,WM,729,PBS Living Amazon Channel,24,Amazon,channel_route,high,PBS Living through Amazon Channel.
+2434,REELZ+ Amazon Channel,WM,776,REELZ+ Amazon Channel,24,Amazon,channel_route,high,REELZ+ through Amazon Channel.
+2494,dAnime Amazon Channel,WM,573,dAnime Amazon Channel,24,Amazon,channel_route,high,dAnime through Amazon Channel.
+2528,YouTube TV,SG,12,YouTube TV,,,direct,high,YouTube TV standalone.
+2528,YouTube TV,WM,469,YouTube TV,,,direct,high,YouTube TV standalone.
+2545,FOX One,WM,563,FOX One,,,direct,high,FOX One direct subscription.
+2553,Peacock Premium Plus Amazon Channel,WM,565,Peacock Premium Plus Amazon Channel,24,Amazon,channel_route,Confirmed,Peacock Premium Plus through Amazon Channel; SG standalone Premium Plus price may differ from channel billing.
+2554,FOX One Amazon Channel,WM,564,FOX One Amazon Channel,24,Amazon,channel_route,high,FOX One through Amazon Channel.
+2616,Paramount Plus Essential,SG,7,Paramount+,,,plan_variant,high,Essential tier maps to the Paramount+ service; Watchmode does not distinguish SG plan tiers in this list.
+2616,Paramount Plus Essential,WM,444,Paramount+,,,plan_variant,high,Essential tier maps to the Paramount+ service; Watchmode does not distinguish SG plan tiers in this list.
+2657,WETA+,WM,478,WETA+,,,direct,high,WETA+ direct subscription.
+2668,Wonder Project Amazon Channel,WM,775,Wonder Project Amazon Channel,24,Amazon,channel_route,high,Wonder Project through Amazon Channel.
