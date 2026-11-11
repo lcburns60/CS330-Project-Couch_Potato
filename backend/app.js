@@ -22,24 +22,17 @@ if (config.nodeEnv === "production") {
     app.set("trust proxy", 1);
 }
 
-// CORS: allow ONLY our frontend's origin, and allow it to send cookies.
+// CORS: allow ONLY our frontend's origins, and allow them to send cookies.
 // Must come before the routes.
 app.use(
     cors({
-        origin: config.frontendUrl,
-        credentials: true
+        credentials: true,
+        origin: ["http://localhost:5175", config.frontendUrl].filter(Boolean) //FIXME: remove hardcoded value
     })
 );
 
 app.use(express.json()); // parse JSON request bodies into req.body
 app.use(cookieParser()); // parse cookies into req.cookies
-
-const corsOption = {
-    credentials: true,
-    origin: ["http://localhost:5175", config.frontendUrl] //FIXME: remove hardcoded value
-};
-
-app.use(cors(corsOption));
 
 if (config.nodeEnv !== "test") {
     app.use((req, _res, next) => {

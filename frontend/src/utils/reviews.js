@@ -1,33 +1,48 @@
-export const REVIEWS_KEY = "reviews";
+const API_BASE = import.meta.env.VITE_API_BASE ?? "";
 
-export function normalizeReview(review = {}) {
-    return {
-        show: String(review.show || "Unknown show"),
-        title: String(review.title || ""),
-        body: String(review.body || review.text || ""),
-        tags: Array.isArray(review.tags) ? review.tags : [],
-        spoilers: Boolean(review.spoilers),
-        date: review.date || null,
-        rating: Math.min(5, Math.max(0, Number(review.rating) || 0)),
-        createdAt: review.createdAt || new Date().toISOString()
-    };
+async function readError(res, fallback) {
+    const data = await res.json().catch(() => null);
+    return data?.error || fallback;
 }
 
-export function loadReviews() {
-    try {
-        const value = JSON.parse(localStorage.getItem(REVIEWS_KEY) || "[]");
-        return Array.isArray(value) ? value.map(normalizeReview) : [];
-    } catch {
-        return [];
+// Load reviews for one title.
+export async function loadReviews(mediaType, mediaId) {
+    const query = new URLSearchParams({mediaType, mediaId});
+    const res = await fetch(`${API_BASE}/reviews?${query}`, {credentials: "include"});
+    if (!res.ok) {
+        throw new Error(await readError(res, "Unable to load reviews."));
     }
+    return res.json();
 }
 
-export function saveReview(review) {
-    const reviews = [...loadReviews(), normalizeReview(review)];
-    try {
-        localStorage.setItem(REVIEWS_KEY, JSON.stringify(reviews));
-        return reviews;
-    } catch {
-        throw new Error("Unable to save review. Please check your browser settings.");
+// Save a review as the logged-in user.
+export async function saveReview({mediaType, mediaId, mediaTitle, title, rating, text}) {
+    const res = await fetch(`${API_BASE}/reviews`, {
+        method: "POST",
+        credentials: "include",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({mediaType, mediaId, mediaTitle, title, rating, text})
+    });
+    if (res.status === 401) {
+        throw new Error("Please log in to submit a review.");
     }
+    if (!res.ok) {
+        throw new Error(await readError(res, "Unable to save review."));
+    }
+    return res.json();
+}
+
+export async function loadMyReviews() {
+    const res = await fetch(`${API_BASE}/reviews/mine`, {credentials: "include"});
+    if (res.status === 401) throw new Error("Please log in to see your reviews.");
+    if (!res.ok) throw new Error(await readError(res, "Unable to load your reviews."));
+    return res.json();
+}
+
+export async function deleteReview(id) {
+    const res = await fetch(`${API_BASE}/reviews/${id}`, {
+        method: "DELETE",
+        credentials: "include"
+    });
+    if (!res.ok) throw new Error(await readError(res, "Unable to delete review."));
 }

@@ -24,7 +24,7 @@ const MEDIA_TYPES = ["movie", "tv"];
  * @returns 200 [{ id, name, title, rating, date, text }], 400 on bad input
  */
 router.get("/", async (req, res) => {
-    const {mediaType, mediaId} = req.query;
+    const {mediaType, mediaId} = req.query ?? {};
     if (!MEDIA_TYPES.includes(mediaType) || !/^\d+$/.test(mediaId ?? "")) {
         return res
             .status(400)
@@ -72,7 +72,7 @@ router.get("/", async (req, res) => {
  * @returns 201 on success, 400 on bad input, 401 if not logged in
  */
 router.post("/", authMiddleware, async (req, res) => {
-    const {mediaType, mediaId, title, rating, text} = req.body ?? {};
+    const {mediaType, mediaId, mediaTitle, title, rating, text} = req.body ?? {};
     const ratingNum = Number(rating);
 
     if (!MEDIA_TYPES.includes(mediaType) || !/^\d+$/.test(String(mediaId ?? ""))) {
@@ -91,15 +91,71 @@ router.post("/", authMiddleware, async (req, res) => {
     }
 
     try {
-        const [result] = await pool.execute(
-            `INSERT INTO reviews (user_id, media_type, media_id, title, rating, body)
-             VALUES (?, ?, ?, ?, ?, ?)`,
-            [req.user.id, mediaType, Number(mediaId), title.trim(), ratingNum, text.trim()]
-        );
+           const [result] = await pool.execute(
+       `INSERT INTO reviews (user_id, media_type, media_id, media_title, title, rating, body)
+        VALUES (?, ?, ?, ?, ?, ?, ?)`,
+       [
+           req.user.id,
+           mediaType,
+           Number(mediaId),
+           typeof mediaTitle === "string" ? mediaTitle.trim().slice(0, 255) : null,
+           title.trim(),
+           ratingNum,
+           text.trim()
+       ]
+   );
         res.status(201).json({id: result.insertId, message: "Review posted"});
     } catch (error) {
         console.error("Error posting review:", error);
         res.status(500).json({error: "Failed to post review"});
+    }
+});
+
+// All reviews written by the logged-in user, newest first
+// All reviews written by the logged-in user, newest first
+router.get("/mine", authMiddleware, async (req, res) => {
+    try {
+        const [rows] = await pool.execute(
+            `SELECT id, media_type, media_id, media_title, title, rating, body
+             FROM reviews
+             WHERE user_id = ?
+             ORDER BY created_at DESC`,
+            [req.user.id]
+        );
+        res.json(
+            rows.map((row) => ({
+                id: row.id,
+                show: row.media_title || `${row.media_type} ${row.media_id}`,
+                mediaType: row.media_type,
+                mediaId: row.media_id,
+                title: row.title,
+                rating: row.rating,
+                text: row.body
+            }))
+        );
+    } catch (error) {
+        console.error("Error loading user reviews:", error);
+        res.status(500).json({error: "Failed to load your reviews"});
+    }
+});
+
+// Delete one of your own reviews
+router.delete("/:id", authMiddleware, async (req, res) => {
+    if (!/^\d+$/.test(req.params.id)) {
+        return res.status(400).json({error: "Invalid review id"});
+    }
+    try {
+        const [result] = await pool.execute("DELETE FROM reviews WHERE id = ? AND user_id = ?", [
+            Number(req.params.id),
+            req.user.id
+        ]);
+        if (result.affectedRows === 0) {
+            return res.status(404).json({error: "Review not found"});
+        }
+        res.json({message: "Review deleted"});
+    } catch (error) {
+        console.error("Error deleting review:", error);
+        res.status(500).json({error: "Failed to delete review"});
     }
 });
 

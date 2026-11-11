@@ -5,3 +5,4 @@ DigiCertGlobalRootG2.crt.pem
 .vscode/settings.json
 CorrectUser.session.sql
 frontend/.env
+reviewsTable.session.sql

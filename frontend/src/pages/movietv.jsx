@@ -2,6 +2,7 @@ import React, {useEffect, useState} from "react";
 import {Link, useLocation, useParams, useNavigate, useSearchParams} from "react-router-dom";
 
 import ReviewCard from "../components/ReviewCard";
+import {loadReviews} from "../utils/reviews";
 
 import "./movietv.css";
 
@@ -93,32 +94,12 @@ export default function MovieTv() {
     // fetch reviews from the backend based on media type and id
     useEffect(() => {
         let cancelled = false;
-        async function loadReviews() {
-            setReviewsLoading(true);
-            setReviewsError("");
-            try {
-                const response = await fetch(
-                    `http://localhost:5175/reviews?mediaType=${type}&mediaId=${id}`
-                );
-                if (!response.ok) {
-                    throw new Error("Failed to fetch reviews");
-                }
-                const data = await response.json();
-                if (!cancelled) {
-                    setReviews(data);
-                }
-            } catch (error) {
-                if (!cancelled) {
-                    setReviewsError(error.message);
-                }
-            } finally {
-                if (!cancelled) {
-                    setReviewsLoading(false);
-                }
-            }
-        };
-
-        loadReviews();
+        setReviewsLoading(true);
+        setReviewsError("");
+        loadReviews(type, id)
+            .then((data) => !cancelled && setReviews(data))
+            .catch((err) => !cancelled && setReviewsError(err.message))
+            .finally(() => !cancelled && setReviewsLoading(false));
         return () => {
             cancelled = true;
         };
@@ -143,6 +124,13 @@ export default function MovieTv() {
             maturityRating = cert;
         }
     }
+    
+    const reviewQuery = new URLSearchParams({
+        title,
+        mediaType: type,
+        mediaId: id,
+        ...(media?.poster_path && {poster: `${IMG_BASE_URL}${media.poster_path}`})
+    });
 
     function submitReview(event) {
         event.preventDefault();
@@ -346,7 +334,7 @@ export default function MovieTv() {
                     )}
 
                     <div className="review-controls">
-                        <Link to={`/${type === "tv" ? "shows" : "movies"}/${id}/reviews/new`}>+ Post</Link>
+                        <Link to={`/${type === "tv" ? "shows" : "movies"}/${id}/reviews/new?${reviewQuery}`}>+ Post</Link>
 
                         <button
                             type="button"

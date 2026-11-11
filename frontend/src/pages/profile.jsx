@@ -1,9 +1,9 @@
-import {useState} from "react";
+import {useEffect,useState} from "react";
 import {Link} from "react-router-dom";
 
 import Icon from "../components/Icon";
 import ReviewCard from "../components/ReviewCard";
-import {loadReviews} from "../utils/reviews";
+import {deleteReview as deleteReviewRequest, loadMyReviews} from "../utils/reviews";
 
 import "./profile.css";
 
@@ -35,40 +35,43 @@ export default function ProfilePage() {
     const [editing, setEditing] = useState(false);
 
     // Reviews can now be updated and deleted
-    const [reviews, setReviews] = useState(loadReviews);
+        // Reviews come from the API (newest first)
+    const [reviews, setReviews] = useState([]);
+    const [reviewsError, setReviewsError] = useState("");
+
+    useEffect(() => {
+        let cancelled = false;
+        loadMyReviews()
+            .then((data) => !cancelled && setReviews(data))
+            .catch((err) => !cancelled && setReviewsError(err.message));
+        return () => {
+            cancelled = true;
+        };
+    }, []);
 
     // Controls whether all reviews are displayed
     const [showAllReviews, setShowAllReviews] = useState(false);
 
-    // Display newest reviews first
-    const latest = [...reviews].reverse();
-
     // Show four reviews unless See All is selected
-    const visibleReviews = showAllReviews ? latest : latest.slice(0, 4);
+    const visibleReviews = showAllReviews ? reviews : reviews.slice(0, 4);
 
     // Save profile changes
     function toggleEdit() {
         if (editing) {
             localStorage.setItem("profile", JSON.stringify(profile));
         }
-
         setEditing(!editing);
     }
 
     // Delete review after confirmation
-    function deleteReview(reviewToDelete) {
-        const confirmed = window.confirm("Are you sure you want to delete this review?");
-
-        if (!confirmed) return;
-
-        // Remove the selected review using its original array position
-        const updatedReviews = reviews.filter((_, index) => index !== reviewToDelete);
-
-        // Update React state
-        setReviews(updatedReviews);
-
-        // Save updated reviews to localStorage
-        localStorage.setItem("reviews", JSON.stringify(updatedReviews));
+    async function deleteReview(id) {
+        if (!window.confirm("Are you sure you want to delete this review?")) return;
+        try {
+            await deleteReviewRequest(id);
+            setReviews((current) => current.filter((r) => r.id !== id));
+        } catch (err) {
+            setReviewsError(err.message);
+        }
     }
 
     return (
@@ -150,17 +153,16 @@ export default function ProfilePage() {
                 </div>
                 {/* scrollable review list!*/}
                 <div className="scroll-body">
+                    {reviewsError && <p className="error">{reviewsError}</p>}
                     {visibleReviews.map((r, i) => {
                         // Find original position in saved reviews
-                        const originalIndex = reviews.length - 1 - i;
-
                         return (
-                            <div className="review-card" key={r.id ?? originalIndex}>
+                            <div className="review-card" key={r.id}>
                                 {/* TRASH-CAN DELETE BUTTON */}
                                 <button
                                     type="button"
                                     className="delete-review-btn"
-                                    onClick={() => deleteReview(originalIndex)}
+                                    onClick={() => deleteReview(r.id)}
                                     aria-label="Delete review"
                                     title="Delete review"
                                 >
@@ -212,7 +214,7 @@ export default function ProfilePage() {
                         );
                     })}
                     {/* EMPTY PROFILE MESSAGE */}
-                    {reviews.length === 0 && (
+                    {reviews.length === 0 && !reviewsError && (
                         <p className="review-body">You have not posted any reviews yet.</p>
                     )}
                 </div>

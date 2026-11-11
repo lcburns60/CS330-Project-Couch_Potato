@@ -11,6 +11,10 @@ export default function ReviewPage() {
     const [params] = useSearchParams();
     const showTitle = params.get("title") || "Title of the Show";
     const posterUrl = params.get("poster");
+    const mediaType = params.get("mediaType");
+    const mediaId = params.get("mediaId");
+    const [submitting, setSubmitting] = useState(false);
+
     const [form, setForm] = useState({
         title: "",
         body: "",
@@ -26,21 +30,35 @@ export default function ReviewPage() {
             ...form,
             [key]: event.target.type === "checkbox" ? event.target.checked : event.target.value
         });
-    function handleSubmit(event) {
+    async function handleSubmit(event) {
         event.preventDefault();
+        if (submitting) return;
+        if (form.rating < 1) {
+            setSaved("Please choose a star rating.");
+            return;
+        }
+        setSubmitting(true);
+        setSaved(false);
         try {
-            saveReview({
-                show: showTitle,
-                ...form,
+            await saveReview({
+                mediaType,
+                mediaId,
+                mediaTitle: showTitle,
+                title: form.title,
+                rating: form.rating,
+                text: form.body,
                 tags: form.tags
                     .split(",")
                     .map((tag) => tag.trim())
                     .filter(Boolean),
-                date: form.specifyDate ? form.date : null
+                date: form.specifyDate ? form.date : null,
+                spoilers: form.spoilers
             });
             setSaved(true);
         } catch (error) {
             setSaved(error.message);
+        } finally {
+            setSubmitting(false);
         }
     }
     return (
@@ -107,7 +125,9 @@ export default function ReviewPage() {
                         />
                         <label htmlFor="does-contain-spoilers">Contains Spoilers</label>
                     </p>
-                    <button type="submit">Post review</button>
+                    <button type="submit" disabled={submitting}>
+                        {submitting ? "Posting..." : "Post review"}
+                    </button>
                     {saved && (
                         <p className="saved" role="status">
                             {saved === true ? "Review saved!" : saved}
