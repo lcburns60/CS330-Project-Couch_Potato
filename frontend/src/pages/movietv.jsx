@@ -31,32 +31,11 @@ export default function MovieTv() {
     const [showAllReviews, setShowAllReviews] = useState(false);
     const [message, setMessage] = useState("");
 
-    const [reviews, setReviews] = useState([
-        {
-            id: 1,
-            name: "Bobby Hill",
-            title: "Amazing Show!",
-            rating: 5,
-            date: "January 19th, 1998",
-            text: "This show is really cool i really relate to the kids they like have lots of fun and stuff and then I thought wow I should really go to couch potato to write a review."
-        },
-        {
-            id: 2,
-            name: "Another Viewer",
-            title: "Another Review",
-            rating: 4,
-            date: "February 12th, 2026",
-            text: "A really enjoyable show with memorable characters."
-        },
-        {
-            id: 3,
-            name: "Movie Fan",
-            title: "Another Review",
-            rating: 5,
-            date: "March 5th, 2026",
-            text: "Definitely worth watching. I would recommend it."
-        }
-    ]);
+    // change review function so actually calls reviews
+    // fetch reviews from the backend based on media type and id
+    const [reviews, setReviews] = useState([]);
+    const [reviewsLoading, setReviewsLoading] = useState(true);
+    const [reviewsError, setReviewsError] = useState("");
 
     const [reviewTitle, setReviewTitle] = useState("");
     const [reviewRating, setReviewRating] = useState("5");
@@ -74,8 +53,12 @@ export default function MovieTv() {
             // start fetching media details
             try {
                 // fetch media details from TMDB API
+                const extras =
+                    type === "tv"
+                        ? "credits,content_ratings,watch/providers"
+                        : "credits,release_dates,watch/providers";
                 const response = await fetch(
-                    `https://api.themoviedb.org/3/${type}/${id}?api_key=${TMDB_API_KEY}&append_to_response=credits`
+                    `https://api.themoviedb.org/3/${type}/${id}?api_key=${TMDB_API_KEY}&append_to_response=${extras}`
                 );
                 // check if the component is still mounted before updating state
                 if (!response.ok) {
@@ -107,12 +90,59 @@ export default function MovieTv() {
         };
     }, [type, id]);
 
+    // fetch reviews from the backend based on media type and id
+    useEffect(() => {
+        let cancelled = false;
+        async function loadReviews() {
+            setReviewsLoading(true);
+            setReviewsError("");
+            try {
+                const response = await fetch(
+                    `http://localhost:5175/reviews?mediaType=${type}&mediaId=${id}`
+                );
+                if (!response.ok) {
+                    throw new Error("Failed to fetch reviews");
+                }
+                const data = await response.json();
+                if (!cancelled) {
+                    setReviews(data);
+                }
+            } catch (error) {
+                if (!cancelled) {
+                    setReviewsError(error.message);
+                }
+            } finally {
+                if (!cancelled) {
+                    setReviewsLoading(false);
+                }
+            }
+        };
+
+        loadReviews();
+        return () => {
+            cancelled = true;
+        };
+    }, [type, id]);
+
     // extract and format media details for display
     const title = media?.title || media?.name || "Movie/Show name";
     const year = (media?.release_date || media?.first_air_date || "").slice(0, 4);
     const genres = media?.genres?.map(genre => genre.name).join(", ");
     const cast = media?.credits?.cast?.slice(0, 10).map(actor => actor.name).join(", ");
-    const rating = media?.vote_average ? `${media.vote_average.toFixed(1)} / 10` : "N/A";
+    const tmdbScore = media?.vote_average ? `${media.vote_average.toFixed(1)} / 10` : "N/A";
+    let maturityRating = "N/A";
+    if (type === "tv") {
+        const us = media?.content_ratings?.results?.find((r) => r.iso_3166_1 === "US");
+        if (us?.rating) {
+            maturityRating = us.rating;
+        }
+    } else {
+        const us = media?.release_dates?.results?.find((r) => r.iso_3166_1 === "US");
+        const cert = us?.release_dates?.find((d) => d.certification)?.certification;
+        if (cert) {
+            maturityRating = cert;
+        }
+    }
 
     function submitReview(event) {
         event.preventDefault();
@@ -141,6 +171,7 @@ export default function MovieTv() {
         setMessage("Your review was added!");
     }
 
+    // add section to display pricing and maturity rating
     return (
         <main className="movie-tv-page">
             <div className="movie-tv-layout">
@@ -221,9 +252,12 @@ export default function MovieTv() {
                         {/* Movie details section */}
                         {loading ? <p>Loading...</p> : null}
                         {error && <p>{error}</p>}
-
+                        
                         <p>
-                            <strong>Rating:</strong> {rating}
+                            <strong>Maturity Rating:</strong> {maturityRating}
+                        </p>
+                        <p>
+                            <strong>Rating:</strong> {tmdbScore}
                         </p>
                         <p>
                             <strong>Genre:</strong> {genres}
@@ -250,6 +284,9 @@ export default function MovieTv() {
 
                 <section className="movie-reviews-column">
                     <div className="reviews-list">
+                        {reviewsLoading && <p>Loading reviews...</p>}
+                        {reviewsError && <p>{reviewsError}</p>}
+                        {!reviewsLoading && !reviewsError && reviews.length === 0 && <p>No reviews yet, be the first to write one!</p>}
                         {reviews
                             .slice(0, showAllReviews ? reviews.length : 3)
                             .map((review, index) => (

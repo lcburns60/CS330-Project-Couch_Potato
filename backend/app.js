@@ -11,6 +11,7 @@ import express from "express";
 
 import config from "./config/env.js";
 import authRoutes from "./routes/auth.js";
+import reviewsRoutes from "./routes/reviews.js";
 
 const app = express();
 
@@ -55,6 +56,7 @@ app.get("/health", (_req, res) => {
 });
 
 app.use("/auth", authRoutes);
+app.use("/reviews", reviewsRoutes);
 
 // 404 for any route not matched above
 app.use((req, res) => {
