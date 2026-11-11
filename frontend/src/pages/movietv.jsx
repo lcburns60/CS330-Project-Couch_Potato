@@ -15,7 +15,7 @@ export default function MovieTv() {
     // get search parameters from the URL for type and id
     const [searchParams] = useSearchParams();
     const type = searchParams.get("type") || "movie";
-    const id = searchParams.get("id") || "550"; // I put 550 in as a placeholder, it's █████ ████. Rule 1: You do not talk about it.
+    const id = searchParams.get("id") || "550"; // I put 550 in as a placeholder, it's █████ ████. Rule 1: You do not talk about █████ ████.
 
     // fetch media details from TMDB API based on type and id
     const [media, setMedia] = useState(null);
