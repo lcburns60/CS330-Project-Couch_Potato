@@ -62,7 +62,7 @@ export default function DiscoveryPanel({showSearch = false, activeCategory, onCa
             </div>
             {showSearch && (
                 <div className="recent">
-                    <span className="recent__label">Recent Searches:</span>
+                    <span className="recent__label"> {/*Recent Searches:*/} </span>
                     <ul className="recent-list" />
                 </div>
             )}

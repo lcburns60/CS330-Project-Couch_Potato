@@ -67,14 +67,16 @@ export default function ReviewPage() {
                 <div
                     className="poster"
                     style={
-                        posterUrl ? {background: `center / cover url("${posterUrl}")`} : undefined
+                        posterUrl 
+                            ? {background: `center / contain no-repeat url("${posterUrl}")`} 
+                            : undefined
                     }
                 >
                     {!posterUrl && "Poster"}
                 </div>
                 <div className="fields">
                     <h1>
-                        <em>I watched...</em> <cite>{showTitle}</cite>
+                        <em>I watched{/*...*/}</em> <cite>{showTitle}</cite>
                     </h1>
                     <FormField className="row" label="Title your review:" htmlFor="review-title">
                         <TextInput
