@@ -1,5 +1,5 @@
 import React, {useEffect, useState} from "react";
-import {useNavigate, useSearchParams} from "react-router-dom";
+import {Link, useLocation, useParams, useNavigate, useSearchParams} from "react-router-dom";
 
 import ReviewCard from "../components/ReviewCard";
 
@@ -7,15 +7,18 @@ import "./movietv.css";
 
 // import environment variables for TMDB API key and image base URL
 const TMDB_API_KEY = import.meta.env.VITE_TMDB_API_KEY;
-const IMG_BASE_URL = "https://image.tmdb.org/t/p/original";
+const IMG_BASE_URL = "https://image.tmdb.org/t/p/w500";
 
 export default function MovieTv() {
     const navigate = useNavigate();
 
     // get search parameters from the URL for type and id
     const [searchParams] = useSearchParams();
-    const type = searchParams.get("type") || "movie";
-    const id = searchParams.get("id") || "550"; // I put 550 in as a placeholder, it's █████ ████. Rule 1: You do not talk about █████ ████.
+    const {slug} = useParams();
+    const location = useLocation();
+
+    const type = location.pathname.startsWith("/shows") ? "tv" : "movie";
+    const id = slug || searchParams.get("id") || "550"; // I put 550 in as a placeholder, it's █████ ████. Rule 1: You do not talk about █████ ████.
 
     // fetch media details from TMDB API based on type and id
     const [media, setMedia] = useState(null);
@@ -215,10 +218,10 @@ export default function MovieTv() {
                     <div className="movie-info">
                         <h1>Movie/TV Info</h1>
 
+                        {/* Movie details section */}
                         {loading ? <p>Loading...</p> : null}
                         {error && <p>{error}</p>}
 
-                        {/* Movie details section */}
                         <p>
                             <strong>Rating:</strong> {rating}
                         </p>
@@ -306,7 +309,7 @@ export default function MovieTv() {
                     )}
 
                     <div className="review-controls">
-                        <Link to="/shows/buffy-the-vampire-slayer/reviews/new">+ Post</Link>
+                        <Link to={`/${type === "tv" ? "shows" : "movies"}/${id}/reviews/new`}>+ Post</Link>
 
                         <button
                             type="button"
