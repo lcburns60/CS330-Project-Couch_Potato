@@ -115,3 +115,6 @@ tmdb_provider_id,tmdb_provider_name,source_system,external_provider_id,external_
 2616,Paramount Plus Essential,WM,444,Paramount+,,,plan_variant,high,Essential tier maps to the Paramount+ service; Watchmode does not distinguish SG plan tiers in this list.
 2657,WETA+,WM,478,WETA+,,,direct,high,WETA+ direct subscription.
 2668,Wonder Project Amazon Channel,WM,775,Wonder Project Amazon Channel,24,Amazon,channel_route,high,Wonder Project through Amazon Channel.
+2,Apple TV Store,WM,349,AppleTV,,,direct,Confirmed,Apple TV transactional store; distinct from AppleTV+ WM 371.
+7,Fandango At Home,WM,307,Fandango at Home,,,direct,Confirmed,Watchmode transactional storefront.
+10,Amazon Video,WM,24,Amazon,,,direct,Confirmed,Amazon transactional store; distinct from Prime Video WM 26.
