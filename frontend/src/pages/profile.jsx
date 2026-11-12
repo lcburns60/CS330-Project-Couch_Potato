@@ -230,10 +230,11 @@ export default function ProfilePage() {
                         {showAllReviews ? "See Less ▲" : "See All Reviews ▼"}
                     </button>
                 )}
-                {/* POST BUTTON */}
+                {/* POST BUTTON 
                 <Link to="/show/buffy-the-vampire-slayer/reviews" className="btn post-btn">
                     + Post
                 </Link>
+                */}
             </section>
         </main>
     );
