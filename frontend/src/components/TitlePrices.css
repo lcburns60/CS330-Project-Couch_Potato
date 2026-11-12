@@ -175,3 +175,40 @@
         border-radius: 18px;
     }
 }
+
+/* Subscription bundles are grouped after standalone plans. */
+.title-prices__category--bundles {
+    border-top: 1px solid #c9c9c9;
+    padding-top: 12px;
+}
+
+/* Monthly and annual billing prices share the same plan row. */
+.title-prices__option-right {
+    display: inline-flex;
+    align-items: baseline;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 0 7px;
+    white-space: normal;
+    text-align: right;
+}
+
+.title-prices__price-value {
+    white-space: nowrap;
+}
+
+.title-prices__price-divider {
+    color: #888;
+}
+
+@media (max-width: 600px) {
+    .title-prices__option {
+        flex-wrap: wrap;
+        gap: 4px 12px;
+    }
+
+    .title-prices__option-right {
+        justify-content: flex-start;
+        text-align: left;
+    }
+}

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import { getTitlePrices } from "../api/titlePrices.js";
 import "./TitlePrices.css";
 
@@ -41,13 +41,11 @@ function buildVisibleProviders(providers) {
   const combined = new Map();
 
   for (const provider of providers ?? []) {
-    // Only offers with a real numeric price are presented to visitors.
     const priced = (provider.options ?? []).filter(hasKnownPrice);
     if (priced.length === 0) continue;
 
-    // Collapse aliases such as "Netflix" and "Netflix Standard with Ads"
-    // when every offer maps to the same SG service. Keep mixed bundles and
-    // rental/purchase storefronts as their own provider cards.
+    // Collapse aliases such as Netflix and Netflix Standard with Ads when
+    // they exclusively describe the same SG subscription service.
     const sgIds = new Set(priced.map(option => option.sgServiceId));
     const oneSgService = priced.every(option =>
       option.type === "sub" && option.priceSource === "SG" &&
@@ -92,6 +90,77 @@ function buildVisibleProviders(providers) {
   }));
 }
 
+function isBundle(option) {
+  if (option.type !== "sub" || option.priceSource !== "SG") return false;
+  return option.relationshipType === "bundle_component" ||
+    option.priceApplicability === "bundle_option" ||
+    /\bbundle\b/i.test(option.serviceName || "") ||
+    /\bbundle\b/i.test(option.planName || "");
+}
+
+function optionLabel(option) {
+  const planName = String(option.planName || "").trim();
+  const serviceName = String(option.serviceName || "").trim();
+
+  // SG stores some plans under a descriptive bundle service, but gives the
+  // individual plans only generic labels like "Bundle with ads".
+  // Display both pieces so visitors know which services the bundle includes.
+  const genericBundle = planName.match(/^bundle\s+(with(?:out)?\s+ads)$/i);
+  if (isBundle(option) && genericBundle && serviceName) {
+    return `${serviceName} (${genericBundle[1].toLowerCase()})`;
+  }
+
+  return [planName, option.format].filter(Boolean).join(" · ") ||
+    (option.type === "sub" ? "Subscription" : "Digital");
+}
+
+function rowsForCategory(options) {
+  const rows = new Map();
+
+  for (const option of options) {
+    const combineBillingPeriods = option.type === "sub" &&
+      option.priceSource === "SG" &&
+      ["month", "year"].includes(option.billingInterval);
+
+    // One SG service, plan, and currency; monthly and annual prices belong
+    // on the same row. Keep different services and plans separate.
+    const key = combineBillingPeriods
+      ? JSON.stringify([
+          "sg-plan", option.sgServiceId, option.planName,
+          option.currency, option.relationshipType
+        ])
+      : optionIdentity(option);
+
+    if (!rows.has(key)) {
+      rows.set(key, {
+        key,
+        label: optionLabel(option),
+        bundle: isBundle(option),
+        options: []
+      });
+    }
+    rows.get(key).options.push(option);
+  }
+
+  return [...rows.values()].map(row => {
+    row.options.sort((a, b) => {
+      const order = { month: 0, year: 1 };
+      return (order[a.billingInterval] ?? 2) -
+        (order[b.billingInterval] ?? 2) ||
+        Number(a.price) - Number(b.price);
+    });
+
+    // Prefer the monthly billed price when sorting a plan with both periods.
+    // Otherwise use the annual price's monthly equivalent for comparison.
+    const monthly = row.options.filter(option => option.billingInterval === "month");
+    const candidates = monthly.length ? monthly : row.options;
+    row.sortPrice = Math.min(...candidates.map(option =>
+      option.billingInterval === "year" ? Number(option.price) / 12 : Number(option.price)
+    ));
+    return row;
+  }).sort((a, b) => a.sortPrice - b.sortPrice || a.label.localeCompare(b.label));
+}
+
 function ProviderLogo({ name, logoUrl }) {
   const [broken, setBroken] = useState(false);
 
@@ -118,33 +187,59 @@ function ProviderLogo({ name, logoUrl }) {
   );
 }
 
-function PriceOption({ option }) {
-  const details = [option.planName, option.format].filter(Boolean).join(" · ");
+function PriceAmount({ option }) {
   const interval = option.billingInterval === "month"
     ? "/mo"
     : option.billingInterval === "year" ? "/yr" : "";
+  const text = `${displayPrice(option)}${interval}`;
   const link = typeof option.webUrl === "string" &&
     /^https:\/\//i.test(option.webUrl) ? option.webUrl : null;
+
+  return link ? (
+    <a className="title-prices__price-value" href={link} target="_blank"
+       rel="noopener noreferrer"
+       aria-label={`View ${option.type} offer for ${text} at ${option.sourceName}`}>
+      {text}
+    </a>
+  ) : <strong className="title-prices__price-value">{text}</strong>;
+}
+
+function PriceRow({ row }) {
+  const showScope = row.options.some(option =>
+    option.priceScope === "unspecified_tv_unit"
+  );
 
   return (
     <li className="title-prices__option">
       <span className="title-prices__option-details">
-        <span>{details || (option.type === "sub" ? "Subscription" : "Digital")}</span>
-        {option.priceScope === "unspecified_tv_unit" && (
+        <span>{row.label}</span>
+        {showScope && (
           <span className="title-prices__scope">TV unit; scope unconfirmed</span>
         )}
       </span>
       <span className="title-prices__option-right">
-        {link ? (
-          <a href={link} target="_blank" rel="noopener noreferrer"
-             aria-label={`View ${option.type} offer for ${displayPrice(option)} at ${option.sourceName}`}>
-            {displayPrice(option)}{interval}
-          </a>
-        ) : (
-          <strong>{displayPrice(option)}{interval}</strong>
-        )}
+        {row.options.map((option, index) => (
+          <Fragment key={optionIdentity(option)}>
+            {index > 0 && (
+              <span className="title-prices__price-divider" aria-hidden="true">·</span>
+            )}
+            <PriceAmount option={option} />
+          </Fragment>
+        ))}
       </span>
     </li>
+  );
+}
+
+function PriceCategory({ heading, rows, extraClass = "" }) {
+  if (rows.length === 0) return null;
+  return (
+    <div className={`title-prices__category ${extraClass}`}>
+      <h4>{heading}</h4>
+      <ul className="title-prices__options">
+        {rows.map(row => <PriceRow row={row} key={row.key} />)}
+      </ul>
+    </div>
   );
 }
 
@@ -188,28 +283,33 @@ export default function TitlePrices({ tmdbId, mediaType }) {
       )}
       {!loading && !error && providers.length > 0 && (
         <div className="title-prices__grid">
-          {providers.map(provider => (
-            <article className="title-prices__card" key={provider.key}>
-              <div className="title-prices__provider">
-                <ProviderLogo name={provider.providerName} logoUrl={provider.logoUrl} />
-                <h3>{provider.providerName}</h3>
-              </div>
-              {OFFER_TYPES.map(({ type, label }) => {
-                const options = provider.options.filter(option => option.type === type);
-                if (options.length === 0) return null;
-                return (
-                  <div className="title-prices__category" key={type}>
-                    <h4>{label}</h4>
-                    <ul className="title-prices__options">
-                      {options.map(option => (
-                        <PriceOption key={optionIdentity(option)} option={option} />
-                      ))}
-                    </ul>
-                  </div>
-                );
-              })}
-            </article>
-          ))}
+          {providers.map(provider => {
+            const subscriptionRows = rowsForCategory(
+              provider.options.filter(option => option.type === "sub")
+            );
+            const standaloneRows = subscriptionRows.filter(row => !row.bundle);
+            const bundleRows = subscriptionRows.filter(row => row.bundle);
+            const rentRows = rowsForCategory(
+              provider.options.filter(option => option.type === "rent")
+            );
+            const buyRows = rowsForCategory(
+              provider.options.filter(option => option.type === "buy")
+            );
+
+            return (
+              <article className="title-prices__card" key={provider.key}>
+                <div className="title-prices__provider">
+                  <ProviderLogo name={provider.providerName} logoUrl={provider.logoUrl} />
+                  <h3>{provider.providerName}</h3>
+                </div>
+                <PriceCategory heading="Subscriptions" rows={standaloneRows} />
+                <PriceCategory heading="Rent" rows={rentRows} />
+                <PriceCategory heading="Buy" rows={buyRows} />
+                <PriceCategory heading="Bundles" rows={bundleRows}
+                  extraClass="title-prices__category--bundles" />
+              </article>
+            );
+          })}
         </div>
       )}
       {!loading && !error && providers.some(provider =>
