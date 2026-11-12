@@ -1,0 +1,177 @@
+/* Imported by TitlePrices.jsx. This is ordinary global CSS, so it can also
+   style the wrapper rendered by its parent MovieTv component. */
+.movie-tv-layout > .movie-prices {
+    grid-column: 1 / -1;
+    min-width: 0;
+    align-self: start;
+}
+
+.title-prices {
+    padding: 20px;
+    border: 1px solid #222;
+    box-sizing: border-box;
+    background: var(--color-surface, #fff);
+    color: var(--color-text, #171717);
+}
+
+.title-prices__heading {
+    margin: 0 0 22px;
+    color: #695b50;
+    text-align: center;
+    font-size: 30px;
+    font-weight: 600;
+}
+
+.title-prices__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 285px), 1fr));
+    gap: 16px;
+    align-items: start;
+}
+
+.title-prices__card {
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #555;
+    border-radius: 22px;
+    background: #f1f1f1;
+    box-sizing: border-box;
+}
+
+.title-prices__provider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.title-prices__provider h3 {
+    margin: 0;
+    color: #695b50;
+    font-size: 20px;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+
+.title-prices__logo-box {
+    width: 56px;
+    height: 56px;
+    flex: 0 0 56px;
+    display: grid;
+    place-items: center;
+    border: 1px solid #bbb;
+    border-radius: 12px;
+    background: #fff;
+    overflow: hidden;
+}
+
+.title-prices__logo {
+    max-width: 100%;
+    max-height: 100%;
+    width: 56px;
+    height: 56px;
+    object-fit: contain;
+}
+
+.title-prices__logo-fallback {
+    color: #625b28;
+    font-size: 28px;
+    font-weight: 700;
+}
+
+.title-prices__category + .title-prices__category {
+    margin-top: 12px;
+}
+
+.title-prices__category h4 {
+    margin: 0 0 6px;
+    font-size: 13px;
+    color: #514d71;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.title-prices__options {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.title-prices__option {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 7px 0;
+    border-bottom: 1px solid #d0d0d0;
+    font-size: 14px;
+}
+
+.title-prices__option:last-child {
+    border-bottom: none;
+}
+
+.title-prices__option-details {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.title-prices__scope {
+    font-size: 11px;
+    color: #666;
+}
+
+.title-prices__option-right {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    color: #514d71;
+    font-weight: 700;
+}
+
+.title-prices__option-right a {
+    color: #514d71;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.title-prices__option-right a:hover {
+    color: #222;
+}
+
+.title-prices__status,
+.title-prices__note,
+.title-prices__attribution {
+    margin: 12px 0 0;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.title-prices__status {
+    text-align: center;
+}
+
+.title-prices__note,
+.title-prices__attribution {
+    color: #666;
+}
+
+.title-prices__attribution {
+    margin-top: 18px;
+    font-size: 11px;
+}
+
+@media (max-width: 600px) {
+    .title-prices {
+        padding: 14px;
+    }
+    .title-prices__heading {
+        font-size: 26px;
+    }
+    .title-prices__card {
+        padding: 12px;
+        border-radius: 18px;
+    }
+}

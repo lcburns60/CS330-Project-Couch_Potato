@@ -76,12 +76,19 @@ function parseTmdbProviders(result) {
       const name = typeof item === "object" && item !== null
         ? (item.provider_name ?? item.providerName ?? item.name ?? null)
         : null;
+      // The TMDB service returns providerDetailsById in addition to the
+      // existing numeric provider arrays, so old callers stay compatible.
+      const details = result.providerDetailsById?.[id] ?? null;
+      const tmdbName = name ?? details?.providerName ?? details?.provider_name ?? null;
+      const logoPath = details?.logoPath ?? details?.logo_path ?? null;
       const entry = providers.get(id) ?? {
         tmdbProviderId: id,
-        providerName: name,
+        providerName: tmdbName,
+        logoPath: logoPath,
         requiredTypes: new Set()
       };
-      if (!entry.providerName && name) entry.providerName = name;
+      if (!entry.providerName && tmdbName) entry.providerName = tmdbName;
+      if (!entry.logoPath && logoPath) entry.logoPath = logoPath;
       entry.requiredTypes.add(offerType);
       providers.set(id, entry);
     }
@@ -477,6 +484,12 @@ export async function getTitlePrices(tmdbId, mediaType) {
     resultProviders.push({
       tmdbProviderId: id,
       providerName: provider.providerName ?? `TMDB provider ${id}`,
+      // logo_path comes from the same TMDB watch/providers response. No
+      // additional TMDB API request is required for the logo.
+      logoPath: provider.logoPath ?? null,
+      logoUrl: provider.logoPath
+        ? `https://image.tmdb.org/t/p/w92${provider.logoPath}`
+        : null,
       options,
       unresolved
     });

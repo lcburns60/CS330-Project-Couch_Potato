@@ -1,112 +1,72 @@
-import '../config/env.js';
-const TMDB_BASE_URL = "https://api.themoviedb.org/3";
-
-// The website is US-only.
-const REGION = "US";
-
 /**
- * Fetches the US watch-provider information for a TMDB title.
+ * TMDB US watch providers for one movie or television show.
  *
- * @param {number|string} tmdbId - TMDB movie or TV show ID.
- * @param {"movie"|"show"} mediaType - Type of TMDB title.
- *
- * @returns {Promise<object>} Provider information, grouped by availability.
+ * Backward compatible: providersByType still contains numeric IDs and
+ * allProviderIds is still a deduplicated numeric array.
+ * NEW: providerDetailsById contains the name and logo_path for each ID.
  */
+import "../config/env.js";
+
+const TMDB_API_BASE = "https://api.themoviedb.org/3";
+const CATEGORIES = ["flatrate", "rent", "buy", "free", "ads"];
+
 export async function getTmdbProviderIds(tmdbId, mediaType) {
+  const id = Number(tmdbId);
+  if (!Number.isSafeInteger(id) || id <= 0) {
+    throw new TypeError("TMDB ID must be a positive safe integer");
+  }
+  if (mediaType !== "movie" && mediaType !== "show") {
+    throw new TypeError('mediaType must be "movie" or "show"');
+  }
 
-    // Validate the TMDB ID.
-    const id = Number(tmdbId);
+  const token = process.env.TMDB_READ_ACCESS_TOKEN;
+  if (!token) {
+    throw new Error("TMDB_READ_ACCESS_TOKEN is not configured");
+  }
 
-    if (!Number.isSafeInteger(id) || id <= 0) {
-        throw new TypeError("A valid positive TMDB ID is required.");
+  const pathType = mediaType === "show" ? "tv" : "movie";
+  const response = await fetch(
+    `${TMDB_API_BASE}/${pathType}/${id}/watch/providers`,
+    {
+      headers: { Authorization: `Bearer ${token}`, Accept: "application/json" },
+      signal: AbortSignal.timeout(15_000)
     }
+  );
 
-    // Validate the media type.
-    if (mediaType !== "movie" && mediaType !== "show") {
-        throw new TypeError('mediaType must be either "movie" or "show".');
+  if (!response.ok) {
+    throw new Error(`TMDB watch providers request failed: HTTP ${response.status}`);
+  }
+
+  const data = await response.json();
+  const us = data?.results?.US ?? {};
+  const providersByType = {};
+  const providerDetailsById = {};
+  const allProviderIds = new Set();
+
+  for (const category of CATEGORIES) {
+    const ids = new Set();
+    for (const provider of (us[category] ?? [])) {
+      const providerId = Number(provider?.provider_id);
+      if (!Number.isSafeInteger(providerId) || providerId <= 0) continue;
+      ids.add(providerId);
+      allProviderIds.add(providerId);
+      // Some providers appear in more than one TMDB category.
+      // Prefer a non-null logo/name if an earlier category lacked one.
+      const current = providerDetailsById[providerId] ?? {};
+      providerDetailsById[providerId] = {
+        providerName: current.providerName ?? provider.provider_name ?? null,
+        logoPath: current.logoPath ?? provider.logo_path ?? null
+      };
     }
+    providersByType[category] = [...ids];
+  }
 
-    // Retrieve the TMDB access token loaded from your .env file.
-    const accessToken = process.env.TMDB_READ_ACCESS_TOKEN;
-
-    if (!accessToken) {
-        throw new Error("TMDB_READ_ACCESS_TOKEN is missing from environment variables.");
-    }
-
-    // TMDB uses "tv" in its endpoint instead of "show".
-    const endpointType = mediaType === "movie" ? "movie" : "tv";
-
-    const url = `${TMDB_BASE_URL}/${endpointType}/${id}/watch/providers`;
-
-    // Make the API request.
-    const response = await fetch(url, {
-        method: "GET",
-        headers: {
-            Authorization: `Bearer ${accessToken}`,
-            Accept: "application/json"
-        }
-    });
-
-    // Parse the response.
-    let data;
-
-    try {
-        data = await response.json();
-    } catch {
-        throw new Error("TMDB returned an invalid JSON response.");
-    }
-
-    // Handle unsuccessful API requests.
-    if (!response.ok) {
-        throw new Error(
-            `TMDB API error (${response.status}): ${
-                data.status_message || "Unknown error"
-            }`
-        );
-    }
-
-    // Retrieve US availability information.
-    const usProviders = data.results?.[REGION] ?? {};
-
-    // TMDB availability categories.
-    const categories = [
-        "flatrate",
-        "rent",
-        "buy",
-        "free",
-        "ads"
-    ];
-
-    // Organize providers by availability category.
-    const providersByType = {};
-
-    for (const category of categories) {
-
-        const providers = Array.isArray(usProviders[category])
-            ? usProviders[category]
-            : [];
-
-        providersByType[category] = providers.map(provider => ({
-            providerId: provider.provider_id,
-            providerName: provider.provider_name
-        }));
-    }
-
-    // Collect unique provider IDs across all categories.
-    const allProviderIds = [
-        ...new Set(
-            Object.values(providersByType)
-                .flat()
-                .map(provider => provider.providerId)
-        )
-    ];
-
-    // Return the information for use by the calling component.
-    return {
-        tmdbId: id,
-        mediaType,
-        providersByType,
-        allProviderIds,
-        tmdbLink: usProviders.link ?? null
-    };
+  return {
+    tmdbId: id,
+    mediaType,
+    providersByType,
+    allProviderIds: [...allProviderIds],
+    tmdbLink: us.link ?? null,
+    providerDetailsById
+  };
 }

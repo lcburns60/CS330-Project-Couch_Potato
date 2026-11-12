@@ -4,6 +4,8 @@ import {Link, useLocation, useParams, useNavigate, useSearchParams} from "react-
 import ReviewCard from "../components/ReviewCard";
 import {loadReviews} from "../utils/reviews";
 
+import TitlePrices from "../components/TitlePrices.jsx";
+
 import "./movietv.css";
 
 // import environment variables for TMDB API key and image base URL
@@ -345,6 +347,12 @@ export default function MovieTv() {
                             {showAllReviews ? "Show Less" : "See More Reviews"}
                         </button>
                     </div>
+                </section>
+                <section className="movie-prices" aria-label="Watch options and pricing">
+                    <TitlePrices
+                        tmdbId={id}
+                        mediaType={type === "tv" ? "show" : "movie"}
+                    />
                 </section>
             </div>
         </main>
