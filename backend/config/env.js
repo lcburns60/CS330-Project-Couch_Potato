@@ -32,9 +32,9 @@ function number(name, fallback) {
 loadEnvironment();
 
 const config = Object.freeze({
-    nodeEnv: process.env.NODE_ENV?.trim() || "development",
     port: number("PORT"),
     frontendUrl: required("FRONTEND_URL"),
+    backendUrl: required("BACKEND_URL"),
     jwtSecret: required("JWT_SECRET"),
     database: Object.freeze({
         host: required("DB_HOST"),
