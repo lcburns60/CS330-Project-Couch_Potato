@@ -1,16 +1,13 @@
+import "./FormField.css";
+
 export function FormField({label, htmlFor, children, className = ""}) {
     return (
-        <label className={`form-field ${className}`.trim()} htmlFor={htmlFor}>
-            <span>{label}</span>
+        <p className="form-field">
+            <label className={`form-field ${className}`.trim()} htmlFor={htmlFor}>
+                {label}
+            </label>
+            <br />
             {children}
-        </label>
+        </p>
     );
-}
-
-export function TextInput(props) {
-    return <input {...props} />;
-}
-
-export function Textarea(props) {
-    return <textarea {...props} />;
 }
