@@ -91,19 +91,19 @@ router.post("/", authMiddleware, async (req, res) => {
     }
 
     try {
-           const [result] = await pool.execute(
-       `INSERT INTO reviews (user_id, media_type, media_id, media_title, title, rating, body)
+        const [result] = await pool.execute(
+            `INSERT INTO reviews (user_id, media_type, media_id, media_title, title, rating, body)
         VALUES (?, ?, ?, ?, ?, ?, ?)`,
-       [
-           req.user.id,
-           mediaType,
-           Number(mediaId),
-           typeof mediaTitle === "string" ? mediaTitle.trim().slice(0, 255) : null,
-           title.trim(),
-           ratingNum,
-           text.trim()
-       ]
-   );
+            [
+                req.user.id,
+                mediaType,
+                Number(mediaId),
+                typeof mediaTitle === "string" ? mediaTitle.trim().slice(0, 255) : null,
+                title.trim(),
+                ratingNum,
+                text.trim()
+            ]
+        );
         res.status(201).json({id: result.insertId, message: "Review posted"});
     } catch (error) {
         console.error("Error posting review:", error);

@@ -39,9 +39,9 @@ export default function HomePage() {
 
     // Define sections for rendering movie lists
     const sections = [
-        { title: "Recommended", items: recommended },
-        { title: "Trending", items: trending },
-        { title: "New Releases", items: newReleases }
+        {title: "Recommended", items: recommended},
+        {title: "Trending", items: trending},
+        {title: "New Releases", items: newReleases}
     ];
 
     // Render the home page with discovery panel and movie sections
@@ -52,5 +52,5 @@ export default function HomePage() {
                 <MediaCards sections={sections} />
             </div>
         </main>
-    )
+    );
 }

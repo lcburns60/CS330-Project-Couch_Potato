@@ -2,9 +2,8 @@ import React, {useEffect, useState} from "react";
 import {Link, useLocation, useParams, useNavigate, useSearchParams} from "react-router-dom";
 
 import ReviewCard from "../components/ReviewCard";
-import {loadReviews} from "../utils/reviews";
-
 import TitlePrices from "../components/TitlePrices.jsx";
+import {loadReviews} from "../utils/reviews";
 
 import "./movietv.css";
 
@@ -68,19 +67,16 @@ export default function MovieTv() {
                     throw new Error("Failed to fetch media details");
                 }
                 const data = await response.json();
-                if (!cancelled)
-                {
+                if (!cancelled) {
                     setMedia(data);
                 }
                 // make sure to catch errors and handle them gracefully
             } catch (error) {
-                if (!cancelled) 
-                    {
-                        setError(error.message);
-                    }
+                if (!cancelled) {
+                    setError(error.message);
+                }
             } finally {
-                if (!cancelled)
-                {
+                if (!cancelled) {
                     setLoading(false);
                 }
             }
@@ -110,8 +106,11 @@ export default function MovieTv() {
     // extract and format media details for display
     const title = media?.title || media?.name || "Movie/Show name";
     const year = (media?.release_date || media?.first_air_date || "").slice(0, 4);
-    const genres = media?.genres?.map(genre => genre.name).join(", ");
-    const cast = media?.credits?.cast?.slice(0, 10).map(actor => actor.name).join(", ");
+    const genres = media?.genres?.map((genre) => genre.name).join(", ");
+    const cast = media?.credits?.cast
+        ?.slice(0, 10)
+        .map((actor) => actor.name)
+        .join(", ");
     const tmdbScore = media?.vote_average ? `${media.vote_average.toFixed(1)} / 10` : "N/A";
     let maturityRating = "N/A";
     if (type === "tv") {
@@ -126,7 +125,7 @@ export default function MovieTv() {
             maturityRating = cert;
         }
     }
-    
+
     const reviewQuery = new URLSearchParams({
         title,
         mediaType: type,
@@ -242,7 +241,7 @@ export default function MovieTv() {
                         {/* Movie details section */}
                         {loading ? <p>Loading...</p> : null}
                         {error && <p>{error}</p>}
-                        
+
                         <p>
                             <strong>Maturity Rating:</strong> {maturityRating}
                         </p>
@@ -276,7 +275,9 @@ export default function MovieTv() {
                     <div className="reviews-list">
                         {reviewsLoading && <p>Loading reviews...</p>}
                         {reviewsError && <p>{reviewsError}</p>}
-                        {!reviewsLoading && !reviewsError && reviews.length === 0 && <p>No reviews yet, be the first to write one!</p>}
+                        {!reviewsLoading && !reviewsError && reviews.length === 0 && (
+                            <p>No reviews yet, be the first to write one!</p>
+                        )}
                         {reviews
                             .slice(0, showAllReviews ? reviews.length : 3)
                             .map((review, index) => (
@@ -336,7 +337,11 @@ export default function MovieTv() {
                     )}
 
                     <div className="review-controls">
-                        <Link to={`/${type === "tv" ? "shows" : "movies"}/${id}/reviews/new?${reviewQuery}`}>+ Post</Link>
+                        <Link
+                            to={`/${type === "tv" ? "shows" : "movies"}/${id}/reviews/new?${reviewQuery}`}
+                        >
+                            + Post
+                        </Link>
 
                         <button
                             type="button"
@@ -349,10 +354,7 @@ export default function MovieTv() {
                     </div>
                 </section>
                 <section className="movie-prices" aria-label="Watch options and pricing">
-                    <TitlePrices
-                        tmdbId={id}
-                        mediaType={type === "tv" ? "show" : "movie"}
-                    />
+                    <TitlePrices tmdbId={id} mediaType={type === "tv" ? "show" : "movie"} />
                 </section>
             </div>
         </main>

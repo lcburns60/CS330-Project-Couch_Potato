@@ -67,8 +67,8 @@ export default function ReviewPage() {
                 <div
                     className="poster"
                     style={
-                        posterUrl 
-                            ? {background: `center / contain no-repeat url("${posterUrl}")`} 
+                        posterUrl
+                            ? {background: `center / contain no-repeat url("${posterUrl}")`}
                             : undefined
                     }
                 >
