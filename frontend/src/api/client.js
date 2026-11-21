@@ -1,4 +1,4 @@
-const API_URL = "http://localhost:5175"; //FIXME: remove hardcoded value
+const API_URL = import.meta.env.VITE_API_BASE;
 
 export class ApiError extends Error {
     constructor(message, status, data) {

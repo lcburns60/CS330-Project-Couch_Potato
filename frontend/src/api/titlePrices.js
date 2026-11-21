@@ -1,5 +1,5 @@
 // Shared API helper for React pages that need a title's price options.
-const API_BASE_URL = (import.meta.env.VITE_API_URL || "http://localhost:5175").replace(/\/$/, "");
+const API_BASE_URL = import.meta.env.VITE_API_BASE;
 
 export async function getTitlePrices(tmdbId, mediaType, {signal} = {}) {
     const id = Number(tmdbId);

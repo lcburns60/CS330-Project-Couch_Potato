@@ -4,7 +4,7 @@
  * Options for the auth cookie, shared by login (set) and logout (clear) so
  * they always match.
  *
- * Development: the frontend (localhost:5173) and backend (localhost:5175) are
+ * Development: the frontend and backend are
  * the SAME SITE (ports don't count), so a SameSite=Lax cookie is sent.
  *
  * Production: the frontend (*.azurestaticapps.net) and backend
