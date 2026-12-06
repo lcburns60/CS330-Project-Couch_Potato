@@ -42,16 +42,44 @@ const authLimiter = rateLimit({
  * @body {string} password - at least 8 characters; stored only as a bcrypt hash
  * @returns 201 on success, 400 on bad input, 409 if the username or email is taken
  */
-router.post("/register", async (req, res) => {
+router.post("/register", authLimiter, async (req, res) => {
     // req.body is undefined unless the request was sent as JSON
-    const {email, username, password} = req.body ?? {};
-    if (!email || !username || !password) {
-        return res.status(400).json({error: "email, username, and password are required"});
+   const {email: rawEmail, username: rawUsername, password} = req.body ?? {};
+
+    // Ensure all inputs are strings before processing them
+    if (
+        typeof rawEmail !== "string" ||
+        typeof rawUsername !== "string" ||
+        typeof password !== "string"
+    ) {
+        return res.status(400).json({
+            error: "Email, username, and password must be strings"
+        });
     }
+
+    // Remove leading and trailing whitespace
+    const email = rawEmail.trim();
+    const username = rawUsername.trim();
+
+    // Reject empty inputs after trimming
+    if (!email || !username || !password) {
+        return res.status(400).json({
+            error: "Email, username, and password are required"
+        });
+    }
+
+    // Validate email format
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        return res.status(400).json({
+            error: "Please enter a valid email address"
+        });
+    }
+
+    // Validate password length
     if (password.length < MIN_PASSWORD_LENGTH) {
-        return res
-            .status(400)
-            .json({error: `Password must be at least ${MIN_PASSWORD_LENGTH} characters`});
+        return res.status(400).json({
+            error: `Password must be at least ${MIN_PASSWORD_LENGTH} characters`
+        });
     }
 
     try {
@@ -82,10 +110,25 @@ router.post("/register", async (req, res) => {
  * @body {string} password
  * @returns 200 on success, 400 on missing input, 401 on wrong credentials
  */
-router.post("/login", async (req, res) => {
-    const {username, password} = req.body ?? {};
+router.post("/login", authLimiter, async (req, res) => {
+    const {username: rawUsername, password} = req.body ?? {};
+
+    // Validate input types
+    if (
+        typeof rawUsername !== "string" ||
+        typeof password !== "string"
+    ) {
+        return res.status(400).json({
+            error: "Username and password must be strings"
+        });
+    }
+
+    const username = rawUsername.trim();
+
     if (!username || !password) {
-        return res.status(400).json({error: "username and password are required"});
+        return res.status(400).json({
+            error: "Username and password are required"
+        });
     }
 
     try {
