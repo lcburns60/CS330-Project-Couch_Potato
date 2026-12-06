@@ -29,7 +29,7 @@ if (config.nodeEnv === "production") {
 app.use(
     cors({
         credentials: true,
-        origin: ["http://localhost:5175", config.frontendUrl].filter(Boolean) //FIXME: remove hardcoded value
+        origin: [config.frontendUrl].filter(Boolean) 
     })
 );
 
