@@ -4,8 +4,8 @@
  * Backward compatible: providersByType still contains numeric IDs and
  * allProviderIds is still a deduplicated numeric array.
  * providerDetailsById contains the name and logo_path for each ID.
- * NEW: moved tmdb api call to tmdbApi.js and added error handling for invalid IDs and media types.
- *  tmdbApi.js controls all TMDB API calls and error handling, so this file is now only responsible for processing the data.  
+ * tmdbApi.js controls all TMDB API calls and error handling, so this
+ * file is only responsible for processing the data.
  */
 import { tmdbRequest } from "./tmdbApi.js";
 
@@ -34,6 +34,7 @@ export async function getTmdbProviderIds(tmdbId, mediaType) {
       if (!Number.isSafeInteger(providerId) || providerId <= 0) continue;
       ids.add(providerId);
       allProviderIds.add(providerId);
+
       // Some providers appear in more than one TMDB category.
       // Prefer a non-null logo/name if an earlier category lacked one.
       const current = providerDetailsById[providerId] ?? {};

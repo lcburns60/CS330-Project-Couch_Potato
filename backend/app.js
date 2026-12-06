@@ -12,7 +12,7 @@ import express from "express";
 import config from "./config/env.js";
 import authRoutes from "./routes/auth.js";
 import reviewsRoutes from "./routes/reviews.js";
-import { titlePricesRouter } from "./routes/titlePrices.js";
+import {titlePricesRouter} from "./routes/titlePrices.js";
 import tmdbRoutes from "./routes/tmdbRoutes.js";
 
 const app = express();

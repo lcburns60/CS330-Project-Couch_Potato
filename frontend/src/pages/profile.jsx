@@ -1,4 +1,4 @@
-import {useEffect,useState} from "react";
+import {useEffect, useState} from "react";
 import {Link} from "react-router-dom";
 
 import Icon from "../components/Icon";
@@ -35,7 +35,7 @@ export default function ProfilePage() {
     const [editing, setEditing] = useState(false);
 
     // Reviews can now be updated and deleted
-        // Reviews come from the API (newest first)
+    // Reviews come from the API (newest first)
     const [reviews, setReviews] = useState([]);
     const [reviewsError, setReviewsError] = useState("");
 

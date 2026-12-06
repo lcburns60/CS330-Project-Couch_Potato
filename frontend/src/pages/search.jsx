@@ -1,7 +1,8 @@
-import React, {useState, useEffect } from "react";
+import React, {useState, useEffect} from "react";
 
 import DiscoveryPanel from "../components/DiscoveryPanel";
 import MediaCards from "./mediacards";
+
 import "./search.css";
 import { tmdbRequest } from "../api/tmdbClient.js";
 

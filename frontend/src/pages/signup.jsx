@@ -2,7 +2,7 @@ import {useState} from "react";
 import {Link, useNavigate} from "react-router-dom";
 
 import {ApiError, authApi} from "../api/client";
-import {FormField, TextInput} from "../components/FormField";
+import {FormField} from "../components/FormField";
 
 import "./login.css";
 
@@ -27,7 +27,7 @@ export default function SignUpPage() {
                 <h1 className="login-title">Sign Up</h1>
                 <form className="login-form" onSubmit={submit}>
                     <FormField label="Email" htmlFor="signup-email">
-                        <TextInput
+                        <input
                             id="signup-email"
                             type="email"
                             required
@@ -36,7 +36,7 @@ export default function SignUpPage() {
                         />
                     </FormField>
                     <FormField label="Username" htmlFor="signup-username">
-                        <TextInput
+                        <input
                             id="signup-username"
                             required
                             value={form.username}
@@ -44,7 +44,7 @@ export default function SignUpPage() {
                         />
                     </FormField>
                     <FormField label="Password" htmlFor="signup-password">
-                        <TextInput
+                        <input
                             id="signup-password"
                             type="password"
                             minLength="8"

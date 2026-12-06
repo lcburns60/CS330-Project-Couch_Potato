@@ -1,7 +1,7 @@
 import {useState} from "react";
 import {useSearchParams} from "react-router-dom";
 
-import {FormField, TextInput, Textarea} from "../components/FormField";
+import {FormField} from "../components/FormField";
 import RatingStars from "../components/RatingStars";
 import {saveReview} from "../utils/reviews";
 
@@ -67,8 +67,8 @@ export default function ReviewPage() {
                 <div
                     className="poster"
                     style={
-                        posterUrl 
-                            ? {background: `center / contain no-repeat url("${posterUrl}")`} 
+                        posterUrl
+                            ? {background: `center / contain no-repeat url("${posterUrl}")`}
                             : undefined
                     }
                 >
@@ -79,7 +79,7 @@ export default function ReviewPage() {
                         <em>I watched{/*...*/}</em> <cite>{showTitle}</cite>
                     </h1>
                     <FormField className="row" label="Title your review:" htmlFor="review-title">
-                        <TextInput
+                        <input
                             id="review-title"
                             required
                             value={form.title}
@@ -99,7 +99,7 @@ export default function ReviewPage() {
                         )}
                     </p>
                     <div className="review-box">
-                        <Textarea
+                        <textarea
                             id="review-body"
                             placeholder="Add a review"
                             required
@@ -110,7 +110,7 @@ export default function ReviewPage() {
                 </div>
                 <div className="side">
                     <FormField className="row" label="Tags:" htmlFor="review-tags">
-                        <TextInput
+                        <input
                             id="review-tags"
                             className="tags-input"
                             placeholder="e.g. Netflix"

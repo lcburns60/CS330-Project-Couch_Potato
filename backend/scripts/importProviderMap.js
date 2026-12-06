@@ -1,12 +1,10 @@
-
 import "../config/env.js";
+import {readFile} from "node:fs/promises";
+import {resolve, dirname} from "node:path";
+import {fileURLToPath} from "node:url";
 
-import { readFile } from "node:fs/promises";
-import { resolve, dirname } from "node:path";
-import { fileURLToPath } from "node:url";
-
+import {parse} from "csv-parse/sync";
 import mysql from "mysql2/promise";
-import { parse } from "csv-parse/sync";
 
 // --------------------------------------------------
 // Configuration
@@ -18,10 +16,7 @@ const caCertificate = await readFile(
     resolve(scriptDirectory, "../config/DigiCertGlobalRootG2.crt.pem")
 );
 
-const CSV_PATH = resolve(
-    scriptDirectory,
-    "../data/provider_id_map_normalized.csv"
-);
+const CSV_PATH = resolve(scriptDirectory, "../data/provider_id_map_normalized.csv");
 
 const TABLE_NAME = "provider_id_map";
 
@@ -87,9 +82,7 @@ function requiredId(value, fieldName, rowNumber) {
     const id = Number(value);
 
     if (!Number.isSafeInteger(id) || id <= 0) {
-        throw new Error(
-            `Invalid ${fieldName} on CSV row ${rowNumber}: ${value}`
-        );
+        throw new Error(`Invalid ${fieldName} on CSV row ${rowNumber}: ${value}`);
     }
 
     return id;
@@ -105,9 +98,7 @@ function optionalId(value, fieldName, rowNumber) {
 
 function requiredText(value, fieldName, rowNumber) {
     if (!value || value.trim() === "") {
-        throw new Error(
-            `Missing ${fieldName} on CSV row ${rowNumber}`
-        );
+        throw new Error(`Missing ${fieldName} on CSV row ${rowNumber}`);
     }
 
     return value.trim();
@@ -159,28 +150,14 @@ async function loadCsv() {
         // CSV line 1 contains the header.
         const rowNumber = index + 2;
 
-        const tmdbId = requiredId(
-            record.tmdb_provider_id,
-            "tmdb_provider_id",
-            rowNumber
-        );
+        const tmdbId = requiredId(record.tmdb_provider_id, "tmdb_provider_id", rowNumber);
 
-        const tmdbName = requiredText(
-            record.tmdb_provider_name,
-            "tmdb_provider_name",
-            rowNumber
-        );
+        const tmdbName = requiredText(record.tmdb_provider_name, "tmdb_provider_name", rowNumber);
 
-        const sourceSystem = requiredText(
-            record.source_system,
-            "source_system",
-            rowNumber
-        );
+        const sourceSystem = requiredText(record.source_system, "source_system", rowNumber);
 
         if (!["SG", "WM"].includes(sourceSystem)) {
-            throw new Error(
-                `Invalid source_system on CSV row ${rowNumber}: ${sourceSystem}`
-            );
+            throw new Error(`Invalid source_system on CSV row ${rowNumber}: ${sourceSystem}`);
         }
 
         const externalId = requiredId(
@@ -195,11 +172,7 @@ async function loadCsv() {
             rowNumber
         );
 
-        const hostId = optionalId(
-            record.wm_host_source_id,
-            "wm_host_source_id",
-            rowNumber
-        );
+        const hostId = optionalId(record.wm_host_source_id, "wm_host_source_id", rowNumber);
 
         const hostName = record.wm_host_source_name || null;
 
@@ -209,34 +182,22 @@ async function loadCsv() {
             rowNumber
         );
 
-        const confidence = requiredText(
-            record.confidence,
-            "confidence",
-            rowNumber
-        );
+        const confidence = requiredText(record.confidence, "confidence", rowNumber);
 
         const notes = record.notes || null;
 
         // Ensure a TMDB ID always has the same name.
-        if (
-            seenTmdbNames.has(tmdbId) &&
-            seenTmdbNames.get(tmdbId) !== tmdbName
-        ) {
-            throw new Error(
-                `Conflicting TMDB provider names for ID ${tmdbId}.`
-            );
+        if (seenTmdbNames.has(tmdbId) && seenTmdbNames.get(tmdbId) !== tmdbName) {
+            throw new Error(`Conflicting TMDB provider names for ID ${tmdbId}.`);
         }
 
         seenTmdbNames.set(tmdbId, tmdbName);
 
         // Check for duplicate mapping combinations.
-        const compositeKey =
-            `${tmdbId}-${sourceSystem}-${externalId}`;
+        const compositeKey = `${tmdbId}-${sourceSystem}-${externalId}`;
 
         if (seenKeys.has(compositeKey)) {
-            throw new Error(
-                `Duplicate mapping on CSV row ${rowNumber}: ${compositeKey}`
-            );
+            throw new Error(`Duplicate mapping on CSV row ${rowNumber}: ${compositeKey}`);
         }
 
         seenKeys.add(compositeKey);
@@ -269,27 +230,25 @@ async function importProviderMap() {
 
     for (const variable of requiredEnv) {
         if (!process.env[variable]) {
-            throw new Error(
-                `Missing environment variable: ${variable}`
-            );
+            throw new Error(`Missing environment variable: ${variable}`);
         }
     }
 
     const pool = mysql.createPool({
-         host: process.env.DB_HOST,
-    port: Number(process.env.DB_PORT || 3306),
-    user: process.env.DB_USER,
-    password: process.env.DB_PASSWORD ?? "",
-    database: process.env.DB_NAME,
+        host: process.env.DB_HOST,
+        port: Number(process.env.DB_PORT || 3306),
+        user: process.env.DB_USER,
+        password: process.env.DB_PASSWORD ?? "",
+        database: process.env.DB_NAME,
 
-    ssl: {
-        ca: caCertificate,
-        rejectUnauthorized: true
-    },
+        ssl: {
+            ca: caCertificate,
+            rejectUnauthorized: true
+        },
 
-    waitForConnections: true,
-    connectionLimit: 2,
-    charset: "utf8mb4"
+        waitForConnections: true,
+        connectionLimit: 2,
+        charset: "utf8mb4"
     });
 
     let connection;
@@ -305,9 +264,7 @@ async function importProviderMap() {
         await connection.beginTransaction();
         transactionStarted = true;
 
-        await connection.execute(
-            `DELETE FROM ${TABLE_NAME}`
-        );
+        await connection.execute(`DELETE FROM ${TABLE_NAME}`);
 
         // Insert each CSV record using SQL placeholders.
         for (const row of rows) {
@@ -318,21 +275,19 @@ async function importProviderMap() {
         transactionStarted = false;
 
         // Display import summary.
-        const sgCount = rows.filter(row => row[2] === "SG").length;
-        const wmCount = rows.filter(row => row[2] === "WM").length;
+        const sgCount = rows.filter((row) => row[2] === "SG").length;
+        const wmCount = rows.filter((row) => row[2] === "WM").length;
 
         console.log("Provider mapping import successful!");
         console.log(`Total records: ${rows.length}`);
         console.log(`SG mappings: ${sgCount}`);
         console.log(`WM mappings: ${wmCount}`);
-
     } catch (error) {
         if (transactionStarted && connection) {
             await connection.rollback();
         }
 
         throw error;
-
     } finally {
         if (connection) {
             connection.release();
@@ -346,7 +301,7 @@ async function importProviderMap() {
 // Execute
 // --------------------------------------------------
 
-importProviderMap().catch(error => {
+importProviderMap().catch((error) => {
     console.error("Provider mapping import failed:");
     console.error(error.message);
 

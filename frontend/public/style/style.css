@@ -364,37 +364,6 @@ header {
     box-sizing: border-box;
 }
 
-/* ---------- Login Page ---------- */
-.login-page {
-    width: 100%;
-    min-height: calc(100vh - var(--header-height));
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: flex-start;
-    padding: 75px 20px 50px;
-    text-align: center;
-    color: #000;
-    box-sizing: border-box;
-}
-
-.login-page h1 {
-    width: 100%;
-    margin: 0 0 25px;
-    font-size: 2rem;
-    text-align: center;
-}
-
-/* Form layout */
-.login-page .login-form {
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 25px;
-    margin-top: 25px;
-}
-
 /* Labels and inputs share the same width */
 .login-page .login-field {
     width: min(450px, 90vw);
@@ -425,4 +394,9 @@ button {
     font-size: inherit;
     padding: 4px 8px;
     margin: 4px;
+}
+
+.button-group {
+    display: flex;
+    gap: 8px;
 }

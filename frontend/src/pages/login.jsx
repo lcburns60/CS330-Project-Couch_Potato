@@ -3,7 +3,7 @@ import {React, useState} from "react";
 import {useLocation, useNavigate} from "react-router-dom";
 
 import {ApiError} from "../api/client";
-import {FormField, TextInput} from "../components/FormField";
+import {FormField} from "../components/FormField";
 import {useAuth} from "../context/AuthContext";
 
 import "./login.css";
@@ -37,7 +37,7 @@ export default function LoginPage({setAuthenticated}) {
                 <h1>Login to Couch Potato</h1>
                 <form className="login-form" onSubmit={handleLogin}>
                     <FormField label="Username" htmlFor="login-username">
-                        <TextInput
+                        <input
                             id="login-username"
                             name="username"
                             type="text"
@@ -48,7 +48,7 @@ export default function LoginPage({setAuthenticated}) {
                         />
                     </FormField>
                     <FormField label="Password" htmlFor="login-password">
-                        <TextInput
+                        <input
                             id="login-password"
                             name="password"
                             type="password"
@@ -63,7 +63,7 @@ export default function LoginPage({setAuthenticated}) {
                             {error}
                         </p>
                     )}
-                    <div className="login-actions">
+                    <p className="button-group">
                         <button
                             type="button"
                             onClick={() => alert("Passkey login has not been connected yet.")}
@@ -73,7 +73,7 @@ export default function LoginPage({setAuthenticated}) {
                         <button type="submit" disabled={submitting}>
                             {submitting ? "Logging in..." : "Login"}
                         </button>
-                    </div>
+                    </p>
                 </form>
             </section>
         </main>
