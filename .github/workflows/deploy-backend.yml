@@ -1,0 +1,50 @@
+name: Deploy backend (App Service)
+
+on:
+  push:
+    branches: [main]                 # only deploy from the main branch
+    paths:                           # ...and only when these files changed
+      - 'backend/**'
+      - '.github/workflows/deploy-backend.yml'
+  workflow_dispatch:                 # also add a "Run workflow" button in the Actions tab
+
+concurrency: deploy-backend          # never run two backend deployments at once
+
+jobs:
+  build-test-deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read                 # the job may read the repo and nothing more
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'         # keep this equal to the Node version set on the App Service
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      # Fail early, with a clear message, if a setting was forgotten.
+      - name: Check repository settings
+        env:
+          APP_NAME: ${{ vars.AZURE_WEBAPP_NAME }}
+          HAS_PROFILE: ${{ secrets.APP_SERVICE_PUBLISH_PROFILE != '' }}
+        run: |
+          [ -n "$APP_NAME" ] || { echo "::error::Repository variable AZURE_WEBAPP_NAME is not set"; exit 1; }
+          [ "$HAS_PROFILE" = "true" ] || { echo "::error::Repository secret APP_SERVICE_PUBLISH_PROFILE is not set"; exit 1; }
+
+      - run: npm ci
+      - run: npm test                # a failing test stops the deployment, so broken code never ships
+
+      - name: Remove dev-only packages before upload
+        run: npm prune --omit=dev    # the server doesn't need lint or test tools
+
+      - name: Deploy to Azure App Service
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: ${{ vars.AZURE_WEBAPP_NAME }}                       # which Azure app to update
+          publish-profile: ${{ secrets.APP_SERVICE_PUBLISH_PROFILE }}   # the password to upload with
+          package: backend  

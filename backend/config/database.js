@@ -1,5 +1,3 @@
-import fs from "node:fs";
-
 /**
  * config/database.js
  *
@@ -7,10 +5,7 @@ import fs from "node:fs";
  * The connection to Azure Database for MySQL is encrypted (TLS)
  */
 import mysql from "mysql2/promise";
-
 import config from "./env.js";
-
-console.log(`Connecting to MySQL at ${config.database.host}:${config.database.port}`);
 
 const pool = mysql.createPool({
     host: config.database.host,
@@ -22,18 +17,22 @@ const pool = mysql.createPool({
     connectionLimit: 10,
     queueLimit: 0,
     ssl: {
-        rejectUnauthorized: true // refuse the connection if the certificate doesn't verify
+        rejectUnauthorized: true
     }
 });
 
-// Try one connection at startup so database problems show up in the logs immediately
-pool.getConnection()
-    .then((conn) => {
-        console.log("Successfully connected to MySQL");
-        conn.release();
-    })
-    .catch((err) => {
-        console.error("MySQL connection failed on startup:", err.message);
-    });
+// Check the database connection at startup, except during testing.
+if (config.nodeEnv !== "test") {
+    console.log(`Connecting to MySQL at ${config.database.host}:${config.database.port}`);
+
+    pool.getConnection()
+        .then((conn) => {
+            console.log("Successfully connected to MySQL");
+            conn.release();
+        })
+        .catch((err) => {
+            console.error("MySQL connection failed on startup:", err.message);
+        });
+}
 
 export default pool;
