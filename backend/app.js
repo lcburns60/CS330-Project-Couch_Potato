@@ -13,6 +13,7 @@ import config from "./config/env.js";
 import authRoutes from "./routes/auth.js";
 import reviewsRoutes from "./routes/reviews.js";
 import { titlePricesRouter } from "./routes/titlePrices.js";
+import tmdbRoutes from "./routes/tmdbRoutes.js";
 
 const app = express();
 
@@ -52,6 +53,7 @@ app.get("/health", (_req, res) => {
 app.use("/auth", authRoutes);
 app.use("/reviews", reviewsRoutes);
 app.use("/api/title-prices", titlePricesRouter);
+app.use("/api/tmdb", tmdbRoutes);
 
 // 404 for any route not matched above
 app.use((req, res) => {

@@ -5,11 +5,11 @@ import ReviewCard from "../components/ReviewCard";
 import {loadReviews} from "../utils/reviews";
 
 import TitlePrices from "../components/TitlePrices.jsx";
+import { tmdbRequest } from "../api/tmdbClient.js";
 
 import "./movietv.css";
 
-// import environment variables for TMDB API key and image base URL
-const TMDB_API_KEY = import.meta.env.VITE_TMDB_API_KEY;
+// TMDB image base URL
 const IMG_BASE_URL = "https://image.tmdb.org/t/p/w500";
 
 export default function MovieTv() {
@@ -44,50 +44,44 @@ export default function MovieTv() {
     const [reviewRating, setReviewRating] = useState("5");
     const [reviewText, setReviewText] = useState("");
 
-    // fetch media details from TMDB API based on type and id
+    // Fetch media details from TMDB API based on type and id
     useEffect(() => {
-        // prevent updating state after component unmounts
+        // Prevent updating state after component unmounts
         let cancelled = false;
 
-        // check if the component is still mounted before updating state
         const fetchMedia = async () => {
             setLoading(true);
             setError("");
-            // start fetching media details
+
             try {
-                // fetch media details from TMDB API
+                // Determine which additional media details to request
                 const extras =
                     type === "tv"
                         ? "credits,content_ratings,watch/providers"
                         : "credits,release_dates,watch/providers";
-                const response = await fetch(
-                    `https://api.themoviedb.org/3/${type}/${id}?api_key=${TMDB_API_KEY}&append_to_response=${extras}`
-                );
-                // check if the component is still mounted before updating state
-                if (!response.ok) {
-                    throw new Error("Failed to fetch media details");
-                }
-                const data = await response.json();
-                if (!cancelled)
-                {
+
+                // Fetch media details through the shared TMDB caller
+                const data = await tmdbRequest(`${type}/${id}`, {
+                    append_to_response: extras
+                });
+
+                if (!cancelled) {
                     setMedia(data);
                 }
-                // make sure to catch errors and handle them gracefully
             } catch (error) {
-                if (!cancelled) 
-                    {
-                        setError(error.message);
-                    }
+                if (!cancelled) {
+                    setError(error.message);
+                }
             } finally {
-                if (!cancelled)
-                {
+                if (!cancelled) {
                     setLoading(false);
                 }
             }
         };
 
         fetchMedia();
-        // cleanup function to prevent state updates after unmount
+
+        // Prevent state updates after unmount
         return () => {
             cancelled = true;
         };

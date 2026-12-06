@@ -3,11 +3,12 @@
  *
  * Backward compatible: providersByType still contains numeric IDs and
  * allProviderIds is still a deduplicated numeric array.
- * NEW: providerDetailsById contains the name and logo_path for each ID.
+ * providerDetailsById contains the name and logo_path for each ID.
+ * NEW: moved tmdb api call to tmdbApi.js and added error handling for invalid IDs and media types.
+ *  tmdbApi.js controls all TMDB API calls and error handling, so this file is now only responsible for processing the data.  
  */
-import "../config/env.js";
+import { tmdbRequest } from "./tmdbApi.js";
 
-const TMDB_API_BASE = "https://api.themoviedb.org/3";
 const CATEGORIES = ["flatrate", "rent", "buy", "free", "ads"];
 
 export async function getTmdbProviderIds(tmdbId, mediaType) {
@@ -19,25 +20,8 @@ export async function getTmdbProviderIds(tmdbId, mediaType) {
     throw new TypeError('mediaType must be "movie" or "show"');
   }
 
-  const token = process.env.TMDB_READ_ACCESS_TOKEN;
-  if (!token) {
-    throw new Error("TMDB_READ_ACCESS_TOKEN is not configured");
-  }
-
   const pathType = mediaType === "show" ? "tv" : "movie";
-  const response = await fetch(
-    `${TMDB_API_BASE}/${pathType}/${id}/watch/providers`,
-    {
-      headers: { Authorization: `Bearer ${token}`, Accept: "application/json" },
-      signal: AbortSignal.timeout(15_000)
-    }
-  );
-
-  if (!response.ok) {
-    throw new Error(`TMDB watch providers request failed: HTTP ${response.status}`);
-  }
-
-  const data = await response.json();
+  const data = await tmdbRequest(`${pathType}/${id}/watch/providers`);
   const us = data?.results?.US ?? {};
   const providersByType = {};
   const providerDetailsById = {};

@@ -4,10 +4,7 @@ import DiscoveryPanel from "../components/DiscoveryPanel";
 import MediaCards from "./mediacards";
 
 import "./home.css";
-
-// TMDB API configuration
-const TMDB_API_KEY = import.meta.env.VITE_TMDB_API_KEY;
-const BASE_URL = "https://api.themoviedb.org/3";
+import { tmdbRequest } from "../api/tmdbClient.js";
 
 // Home page component
 export default function HomePage() {
@@ -16,18 +13,14 @@ export default function HomePage() {
     const [trending, setTrending] = useState([]);
     const [newReleases, setNewReleases] = useState([]);
 
-    // Fetch movie data from TMDB API on component mount
+    // Fetch movie data from the backend TMDB API caller on component mount
     useEffect(() => {
         async function load(path, setter) {
             try {
-                const res = await fetch(`${BASE_URL}/${path}?api_key=${TMDB_API_KEY}`);
-                if (!res.ok) {
-                    throw new Error(res.status);
-                }
-                const data = await res.json();
+                const data = await tmdbRequest(path);
                 setter(data.results || []);
             } catch (error) {
-                console.error("TMDB fetch failed", err);
+                console.error("TMDB fetch failed", error);
             }
         }
 

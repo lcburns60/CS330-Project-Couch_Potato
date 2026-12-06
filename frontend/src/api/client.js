@@ -1,5 +1,5 @@
-const API_URL = "http://localhost:5175"; //FIXME: remove hardcoded value
-
+const API_BASE_URL = (import.meta.env.VITE_API_URL || "http://localhost:5175")
+  .replace(/\/$/, "");
 export class ApiError extends Error {
     constructor(message, status, data) {
         super(message);
@@ -10,7 +10,7 @@ export class ApiError extends Error {
 }
 
 export async function apiRequest(path, options = {}) {
-    const response = await fetch(`${API_URL}${path}`, {
+    const response = await fetch(`${API_BASE_URL}${path}`, {
         ...options,
         credentials: "include",
         headers: {

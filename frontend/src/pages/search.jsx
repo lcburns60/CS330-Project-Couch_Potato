@@ -3,33 +3,24 @@ import React, {useState, useEffect } from "react";
 import DiscoveryPanel from "../components/DiscoveryPanel";
 import MediaCards from "./mediacards";
 import "./search.css";
-
-const TMDB_API_KEY = import.meta.env.VITE_TMDB_API_KEY;
-const BASE_URL = "https://api.themoviedb.org/3";
+import { tmdbRequest } from "../api/tmdbClient.js";
 
 export default function SearchPage() {
     
-    const [recentSearches, setRecentSearches] = useState([]);
+    // Placeholder until real search history is implemented.
+    const recentSearches = [];
     const [watchNext, setWatchNext] = useState([]);
     const [topSearches, setTopSearches] = useState([]);
 
     useEffect(() => {
-        // Fetch recent searches
-        fetch(`${BASE_URL}/search/movie?api_key=${TMDB_API_KEY}`)
-            .then(response => response.json())
-            .then(data => setRecentSearches(data.results))
-            .catch(error => console.error("Error fetching recent searches:", error));
-
         // Fetch watch next
-        fetch(`${BASE_URL}/movie/now_playing?api_key=${TMDB_API_KEY}`)
-            .then(response => response.json())
-            .then(data => setWatchNext(data.results))
+        tmdbRequest("movie/now_playing")
+            .then(data => setWatchNext(data.results || []))
             .catch(error => console.error("Error fetching watch next:", error));
 
         // Fetch top searches
-        fetch(`${BASE_URL}/trending/movie/week?api_key=${TMDB_API_KEY}`)
-            .then(response => response.json())
-            .then(data => setTopSearches(data.results))
+        tmdbRequest("trending/all/week")
+            .then(data => setTopSearches(data.results || []))
             .catch(error => console.error("Error fetching top searches:", error));
     }, []);
 
