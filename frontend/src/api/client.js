@@ -1,5 +1,9 @@
 const API_URL = import.meta.env.VITE_API_BASE.replace(/\/$/, "");
 
+if (!API_URL) {
+    throw new Error("Missing required environment variable: VITE_API_BASE");
+}
+
 export class ApiError extends Error {
     constructor(message, status, data) {
         super(message);
@@ -10,7 +14,7 @@ export class ApiError extends Error {
 }
 
 export async function apiRequest(path, options = {}) {
-    const response = await fetch(`${API_BASE_URL}${path}`, {
+    const response = await fetch(`${API_URL}${path}`, {
         ...options,
         credentials: "include",
         headers: {

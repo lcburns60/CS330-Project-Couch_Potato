@@ -1,5 +1,5 @@
 // No TMDB token or key belongs in this file or any VITE_ variable.
-const API_BASE_URL = (import.meta.env.VITE_API_URL || "http://localhost:5175")
+const API_BASE_URL = (import.meta.env.VITE_API_BASE || "http://localhost:5175")
   .replace(/\/$/, "");
   
 export async function tmdbRequest(path, params = {}, { signal } = {}) {
