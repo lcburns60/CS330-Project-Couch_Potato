@@ -1,6 +1,5 @@
 // No TMDB token or key belongs in this file or any VITE_ variable.
-const API_BASE_URL = (import.meta.env.VITE_API_BASE || "http://localhost:5175")
-  .replace(/\/$/, "");
+const API_BASE_URL = import.meta.env.VITE_API_BASE.replace(/\/$/, "");
   
 export async function tmdbRequest(path, params = {}, { signal } = {}) {
     const query = new URLSearchParams();
@@ -10,7 +9,13 @@ export async function tmdbRequest(path, params = {}, { signal } = {}) {
         }
     }
     const suffix = query.size ? `?${query}` : "";
-    const response = await fetch(`${API_BASE_URL}/api/tmdb/${path}${suffix}`, { signal });
+    const response = await fetch(
+    `${API_BASE_URL}/api/tmdb/${path}${suffix}`,
+    {
+        signal,
+        credentials: "include"
+    }
+);
     if (!response.ok) {
         const data = await response.json().catch(() => ({}));
         const error = new Error(data.error || `TMDB request failed: HTTP ${response.status}`);

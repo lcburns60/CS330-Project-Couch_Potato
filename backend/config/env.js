@@ -16,22 +16,20 @@ function required(name) {
     return value;
 }
 
-function number(name, fallback) {
-    const raw = process.env[name];
-    if (raw === undefined || raw.trim() === "") {
-        return fallback;
-    }
+function number(name) {
+    const value = Number(required(name));
 
-    const value = Number(raw);
     if (!Number.isInteger(value) || value <= 0) {
         throw new Error(`${name} must be a positive integer`);
     }
+
     return value;
 }
 
 loadEnvironment();
 
 const config = Object.freeze({
+    nodeEnv: required("NODE_ENV"),
     port: number("PORT"),
     frontendUrl: required("FRONTEND_URL"),
     backendUrl: required("BACKEND_URL"),
