@@ -45,3 +45,19 @@ test('pagination deduplicates within type without discarding overlapping IDs', (
     const movie = { media_type: 'movie', id: 1 }, tv = { media_type: 'tv', id: 1 };
     assert.deepEqual(appendUnique([movie], [movie, tv, tv]), [movie, tv]);
 });
+
+test('new settings survive normalization, strip legacy region and send keyword IDs only', () => {
+    const saved = normalizeFilters({ region: 'GB', keywords: [{ id: 4, name: 'space' }, { id: 2, name: 'time travel' }], minRuntime: '30', maxRuntime: '90', maxRating: '8', certification: 'movie:PG', mediaTypes: ['movie'] });
+    assert.equal(saved.region, undefined);
+    assert.deepEqual(saved.keywords.map(k => k.name), ['time travel', 'space']);
+    assert.deepEqual(filtersForRequest(saved), { mediaTypes: ['movie'], certification: 'movie:PG', maxRating: 8, minRuntime: 30, maxRuntime: 90, keywordIds: [2, 4], query: '' });
+    assert.equal(activeQuickCategory(saved), null);
+});
+test('new ranges and people-only combinations are validated', () => {
+    assert.ok(validateDraft({ minRuntime: '60', maxRuntime: '30' }));
+    assert.ok(validateDraft({ minRating: '8', maxRating: '2' }));
+    assert.ok(validateDraft({ maxRuntime: '0' }));
+    assert.ok(validateDraft({ mediaTypes: ['person'], keywords: [{ id: 1, name: 'space' }] }, 'bob'));
+    assert.ok(validateDraft({ mediaTypes: ['tv'], certification: 'movie:PG' }));
+    assert.equal(validateDraft({ minRuntime: '60', maxRuntime: '90', maxRating: '7' }), '');
+});

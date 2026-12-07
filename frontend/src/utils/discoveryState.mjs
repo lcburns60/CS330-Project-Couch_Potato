@@ -12,16 +12,17 @@ export function normalizeFilters(input = {}) {
         const values = [...new Set(input[key] ?? [])].sort();
         if (values.length) result[key] = values;
     }
-    for (const key of ['fromDate', 'toDate', 'originalLanguage']) {
+    for (const key of ['fromDate', 'toDate', 'originalLanguage', 'certification']) {
         if (input[key]) result[key] = input[key];
     }
-    for (const key of ['minRating', 'minVotes']) {
+    for (const key of ['minRating', 'maxRating', 'minVotes', 'minRuntime', 'maxRuntime']) {
         if (input[key] !== undefined && input[key] !== null && input[key] !== '') {
             result[key] = Number(input[key]);
         }
     }
-    const region = (input.region || 'US').toUpperCase();
-    if (region !== 'US') result.region = region;
+    // Discard legacy region settings restored from sessionStorage.
+    const keywords = [...new Map((input.keywords ?? []).map(k => [Number(k.id), { id: Number(k.id), name: String(k.name) }])).values()].sort((a, b) => a.id - b.id);
+    if (keywords.length) result.keywords = keywords;
     if (input.sort && input.sort !== 'auto') result.sort = input.sort;
     return result;
 }
@@ -42,7 +43,8 @@ export function hasFilters(filters) {
 }
 
 export function filtersForRequest(filters, query = '') {
-    return { ...normalizeFilters(filters), query: query.trim() };
+    const { keywords, ...rest } = normalizeFilters(filters);
+    return { ...rest, ...(keywords?.length ? { keywordIds: keywords.map(k => k.id) } : {}), query: query.trim() };
 }
 
 export function validateDraft(filters, query = '') {
@@ -51,13 +53,22 @@ export function validateDraft(filters, query = '') {
     if (types.includes('person') && !types.some(type => type !== 'person')) {
         const f = normalizeFilters(filters);
         if (!query.trim()) return 'Enter search text to search for people.';
-        if (f.genreIds || f.providerIds || f.offerTypes || f.fromDate || f.toDate || f.minRating !== undefined || f.minVotes !== undefined || f.originalLanguage || ['rating', 'newest'].includes(f.sort)) {
+        if (f.genreIds || f.providerIds || f.offerTypes || f.fromDate || f.toDate || f.minRating !== undefined || f.maxRating !== undefined || f.minRuntime !== undefined || f.maxRuntime !== undefined || f.keywords || f.certification || f.minVotes !== undefined || f.originalLanguage || ['rating', 'newest'].includes(f.sort)) {
             return 'People cannot be searched with title-specific filters. Clear those filters or select movies or TV.';
         }
     }
     if (filters.fromDate && filters.toDate && filters.fromDate > filters.toDate) return 'The start date must be before the end date.';
-    if (filters.region && !/^[A-Z]{2}$/i.test(filters.region)) return 'Enter a two-letter region code, such as US.';
-    if (filters.minRating !== undefined && filters.minRating !== '' && (!Number.isFinite(Number(filters.minRating)) || Number(filters.minRating) < 0 || Number(filters.minRating) > 10)) return 'Rating must be between 0 and 10.';
+    const f = normalizeFilters(filters);
+    for (const rating of [f.minRating, f.maxRating]) {
+        if (rating !== undefined && (!Number.isFinite(rating) || rating < 0 || rating > 10)) return 'Rating must be between 0 and 10.';
+    }
+    if (f.minRating !== undefined && f.maxRating !== undefined && f.minRating > f.maxRating) return 'Minimum rating cannot exceed maximum rating.';
+    for (const runtime of [f.minRuntime, f.maxRuntime]) {
+        if (runtime !== undefined && (!Number.isSafeInteger(runtime) || runtime < 1)) return 'Runtime must be a positive whole number of minutes.';
+    }
+    if (f.minRuntime !== undefined && f.maxRuntime !== undefined && f.minRuntime > f.maxRuntime) return 'Minimum runtime cannot exceed maximum runtime.';
+    if (f.certification && (!/^(movie|tv):[A-Z0-9-]+$/.test(f.certification) || !types.includes(f.certification.split(':')[0]))) return 'Choose a certification that matches a selected media type.';
+    if (f.keywords?.some(k => !Number.isSafeInteger(k.id) || k.id < 1)) return 'Invalid keyword selection.';
     if (filters.minVotes !== undefined && filters.minVotes !== '' && (!Number.isInteger(Number(filters.minVotes)) || Number(filters.minVotes) < 0)) return 'Minimum votes must be a nonnegative integer.';
     return '';
 }

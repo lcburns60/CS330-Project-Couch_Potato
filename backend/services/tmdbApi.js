@@ -73,7 +73,7 @@ const movieDiscoverKeys = `${discoverKeys} certification certification.gte certi
 const tvDiscoverKeys = `${discoverKeys} air_date.gte air_date.lte first_air_date_year
     first_air_date.gte first_air_date.lte include_null_first_air_dates screened_theatrically
     timezone with_networks with_status with_type`;
-const commonExtras = "credits videos images recommendations similar reviews external_ids watch/providers";
+const commonExtras = "credits videos images recommendations similar reviews external_ids watch/providers keywords";
 const rules = [
     [/^movie\/(top_rated|now_playing|popular|upcoming)$/, `${listKeys} region`],
     [/^tv\/(top_rated|popular|airing_today|on_the_air)$/, listKeys],
