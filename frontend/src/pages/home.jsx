@@ -1,49 +1,26 @@
-import {useEffect, useState} from "react";
+import DiscoveryPanel from '../components/DiscoveryPanel';
+import DiscoveryResults from '../components/DiscoveryResults';
+import useDiscovery from '../utils/useDiscovery';
+import useLandingSections from '../utils/useLandingSections';
+import MediaCards from './mediacards';
+import './home.css';
 
-import DiscoveryPanel from "../components/DiscoveryPanel";
-import MediaCards from "./mediacards";
+const LANDING = [
+    { title: 'Recommended', path: 'movie/top_rated', type: 'movie' },
+    { title: 'Trending', path: 'trending/all/week' },
+    { title: 'New Releases', path: 'movie/now_playing', type: 'movie' }
+];
 
-import "./home.css";
-import { tmdbRequest } from "../api/tmdbClient.js";
-
-// Home page component
 export default function HomePage() {
-    // State for storing movie lists
-    const [recommended, setRecommended] = useState([]);
-    const [trending, setTrending] = useState([]);
-    const [newReleases, setNewReleases] = useState([]);
-
-    // Fetch movie data from the backend TMDB API caller on component mount
-    useEffect(() => {
-        async function load(path, setter) {
-            try {
-                const data = await tmdbRequest(path);
-                setter(data.results || []);
-            } catch (error) {
-                console.error("TMDB fetch failed", error);
-            }
-        }
-
-        // Load initial movie data
-        load("movie/top_rated", setRecommended);
-        load("trending/all/week", setTrending);
-        load("movie/now_playing", setNewReleases);
-    }, []);
-
-    // Define sections for rendering movie lists
-    const sections = [
-        {title: "Recommended", items: recommended},
-        {title: "Trending", items: trending},
-        {title: "New Releases", items: newReleases}
-    ];
-
-    // Render the home page with discovery panel and movie sections
-    return (
-        <main>
-            <DiscoveryPanel />
-            <div className="content">
+    const discovery = useDiscovery();
+    const { sections, errors } = useLandingSections(LANDING);
+    return <main>
+        <DiscoveryPanel discovery={discovery} />
+        <div className="content">
+            <DiscoveryResults discovery={discovery} defaultContent={<>
+                {errors.map(error => <p className="discovery-message" role="alert" key={error}>{error}</p>)}
                 <MediaCards sections={sections} />
-            </div>
-        </main>
-    );
+            </>} />
+        </div>
+    </main>;
 }

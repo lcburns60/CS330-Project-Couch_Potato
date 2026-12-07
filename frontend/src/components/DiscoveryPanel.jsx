@@ -1,69 +1,56 @@
-import {Link} from "react-router-dom";
-
-import Icon from "./Icon";
-
-import "./DiscoveryPanel.css";
+import { useEffect, useState } from 'react';
+import Icon from './Icon';
+import FilterMenu from './FilterMenu';
+import { hasFilters } from '../utils/discoveryState.mjs';
+import './DiscoveryPanel.css';
+import './DiscoveryFilters.css';
 
 export const categories = [
-    {label: "Movies"},
-    {label: "TV"},
-    {label: "Streaming Services"},
-    {label: "New & Popular"},
-    {label: "Comedy"},
-    {label: "Horror"}
+    { label: 'Movies' }, { label: 'TV' }, { label: 'Streaming Services' },
+    { label: 'New & Popular' }, { label: 'Comedy' }, { label: 'Horror' }
 ];
 
-export default function DiscoveryPanel({showSearch = false, activeCategory, onCategoryChange}) {
+export default function DiscoveryPanel({ showSearch = false, discovery }) {
+    const { filters, query, streaming, activeCategory, applyFilters, selectCategory, search, clearAll } = discovery;
+    const [text, setText] = useState(query);
+    const [menuOpen, setMenuOpen] = useState(false);
+    useEffect(() => setText(query), [query]);
+
+    function submitSearch(event) {
+        event.preventDefault();
+        setMenuOpen(false);
+        search(text);
+    }
+
     return (
-        <section className="search-panel" aria-label="Search">
-            {showSearch ? (
-                <>
-                    <div className="category-tabs">
-                        <button type="submit" form="discovery-search" aria-label="Search">
-                            <Icon name="search" />
-                        </button>
-                        <input
-                            id="discovery-search-input"
-                            className="search-input"
-                            type="search"
-                            name="q"
-                            placeholder="Search titles"
-                            aria-label="Search titles"
-                        />
-                    </div>
-                </>
-            ) : (
-                <span />
+        <section className="search-panel" aria-label="Discovery">
+            {showSearch && (
+                <form className="category-tabs discovery-search-form" id="discovery-search" onSubmit={submitSearch}>
+                    <button type="submit" aria-label="Search"><Icon name="search" /></button>
+                    <input id="discovery-search-input" className="search-input" type="search" name="q"
+                        placeholder="Search titles" aria-label="Search titles" value={text}
+                        onChange={event => setText(event.target.value)} />
+                </form>
             )}
             <div className="category-tabs" role="group" aria-label="Categories">
-                <button type="button" aria-label="Filters">
-                    <Icon name="sliders" />
-                </button>
-                {categories.map((category) =>
-                    category.to ? (
-                        <Link
-                            key={category.label}
-                            to={category.to}
-                            aria-current={activeCategory === category.label ? "page" : undefined}
-                        >
-                            {category.label}
-                        </Link>
-                    ) : (
-                        <button
-                            key={category.label}
-                            type="button"
-                            aria-pressed={activeCategory === category.label}
-                            onClick={() => onCategoryChange?.(category.label)}
-                        >
-                            {category.label}
-                        </button>
-                    )
-                )}
+                <button type="button" aria-label="Filters" aria-expanded={menuOpen}
+                    aria-controls={menuOpen ? 'discovery-filter-menu' : undefined}
+                    className={!streaming && hasFilters(filters) ? 'discovery-selected' : undefined}
+                    onClick={() => setMenuOpen(open => !open)}><Icon name="sliders" /></button>
+                {categories.map(({ label }) => (
+                    <button key={label} type="button" aria-pressed={activeCategory === label}
+                        className={activeCategory === label ? 'discovery-selected' : undefined}
+                        onClick={() => { setMenuOpen(false); selectCategory(label); }}>
+                        {label}
+                    </button>
+                ))}
             </div>
-            {showSearch && (
-                <div className="recent">
-                    <span className="recent__label"> {/*Recent Searches:*/} </span>
-                    <ul className="recent-list" />
+            {menuOpen && <FilterMenu filters={filters} query={query} showSearch={showSearch}
+                onCancel={() => setMenuOpen(false)}
+                onApply={next => { applyFilters(next); setMenuOpen(false); }} />}
+            {(query || hasFilters(filters) || streaming) && (
+                <div className="discovery-toolbar">
+                    <button type="button" onClick={() => { setMenuOpen(false); setText(''); clearAll(); }}>Clear all / Back to default</button>
                 </div>
             )}
         </section>

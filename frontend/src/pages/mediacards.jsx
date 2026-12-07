@@ -1,61 +1,35 @@
-import {Link} from "react-router-dom";
+import { Link } from 'react-router-dom';
+import Icon from '../components/Icon';
 
-import Icon from "../components/Icon";
+const IMG_BASE_URL = 'https://image.tmdb.org/t/p/w780';
 
-const IMG_BASE_URL = "https://image.tmdb.org/t/p/w780";
+function MediaCard({ item }) {
+    const isPerson = item.media_type === 'person';
+    const isTv = item.media_type === 'tv' || (!item.media_type && !item.title && item.name);
+    const name = item.title || item.name || '';
+    const image = item.backdrop_path || item.poster_path || item.profile_path;
+    const body = <>{image && <img src={`${IMG_BASE_URL}${image}`} alt={name} loading="lazy" />}<span className="card-title">{name}{isPerson ? ' (Person)' : ''}</span></>;
+    return <li className="card">
+        {isPerson ? <div className="discovery-person-card">{body}</div> : <>
+            <Link to={`/${isTv ? 'shows' : 'movies'}/${item.id}`} aria-label={name}>{body}</Link>
+            <Icon className="icon library-icon" name="bookmark" title="Saved" />
+        </>}
+    </li>;
+}
 
-// MediaCards component renders a list of media items in sections, with each section having a title
-export default function MediaCards({sections = [], sectionTitle, items = []}) {
-    const definitions = sections.length ? sections : [{title: sectionTitle, items}];
-    return (
-        <>
-            {definitions.map((section) => {
-                // Determine the items to display for this section, limiting to 5 items.
-                const sectionItems = (section.items || items).slice(0, 5);
-
-                // Render the section with its title and items.
-                return (
-                    <section className="row" key={section.title}>
-                        <h2 className="row__title">{section.title}</h2>
-                        <ul className="card-row">
-                            {/* Render each media item as a card within the section */}
-                            {sectionItems.map((item) => {
-                                // Determine if the item is a TV show or a movie based on its media type or presence of a title.
-                                const isTv = item.media_type === "tv" || (!item.title && item.name);
-                                const path = `/${isTv ? "shows" : "movies"}/${item.id}`;
-                                const name = item.title || item.name || "";
-                                const image = item.backdrop_path || item.poster_path;
-
-                                return (
-                                    // Render the media item as a card within the section.
-                                    <li className="card" key={item.id}>
-                                        <Link to={path} aria-label={name}>
-                                            {image && (
-                                                <img src={`${IMG_BASE_URL}${image}`} alt={name} />
-                                            )}
-                                            <span className="card-title">{name}</span>
-                                        </Link>
-                                        {/* Render the bookmark icon for the media item */}
-                                        <Icon
-                                            className="icon library-icon"
-                                            name="bookmark"
-                                            title="Saved"
-                                        />
-                                    </li>
-                                );
-                            })}
-
-                            {/* Render placeholder cards to maintain a consistent row length of 5 items */}
-                            {Array.from(
-                                {length: Math.max(0, 5 - sectionItems.length)},
-                                (_, index) => (
-                                    <li className="card" key={`placeholder-${index}`}></li>
-                                )
-                            )}
-                        </ul>
-                    </section>
-                );
-            })}
-        </>
-    );
+// Existing landing rows remain limited to five with placeholders. Filtered
+// results can render every returned item in successive rows of five.
+export default function MediaCards({ sections = [], sectionTitle, items = [], showAll = false }) {
+    const definitions = sections.length ? sections : [{ title: sectionTitle, items }];
+    return <>{definitions.map(section => {
+        const list = section.items ?? items;
+        const rows = showAll ? Array.from({ length: Math.ceil(list.length / 5) }, (_, i) => list.slice(i * 5, i * 5 + 5)) : [list.slice(0, 5)];
+        return <section className="row" key={section.title}>
+            <h2 className="row__title">{section.title}</h2>
+            {rows.map((row, i) => <ul className="card-row" key={i}>
+                {row.map(item => <MediaCard key={`${item.media_type ?? (item.title ? 'movie' : 'tv')}:${item.id}`} item={item} />)}
+                {!showAll && Array.from({ length: Math.max(0, 5 - row.length) }, (_, index) => <li className="card" key={`placeholder-${index}`} />)}
+            </ul>)}
+        </section>;
+    })}</>;
 }
