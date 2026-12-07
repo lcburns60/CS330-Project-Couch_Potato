@@ -18,6 +18,7 @@ export default function MovieTv() {
     const [searchParams] = useSearchParams();
     const {slug} = useParams();
     const location = useLocation();
+    const returnFromCard = typeof location.state?.discoveryReturn === "string";
 
     const type = location.pathname.startsWith("/shows") ? "tv" : "movie";
     const id = slug || searchParams.get("id") || "550"; // I put 550 in as a placeholder, it's █████ ████. Rule 1: You do not talk about █████ ████.
@@ -162,6 +163,15 @@ export default function MovieTv() {
     // add section to display pricing and maturity rating
     return (
         <main className="movie-tv-page">
+            <div className="movie-return-controls">
+                <button
+                    type="button"
+                    className="more-like-button"
+                    onClick={() => returnFromCard ? navigate(-1) : navigate("/search")}
+                >
+                    {returnFromCard ? "← Back to results" : "← Browse titles"}
+                </button>
+            </div>
             <div className="movie-tv-layout">
                 <section className="movie-poster-column">
                     <div className="movie-poster">

@@ -1,9 +1,11 @@
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import Icon from '../components/Icon';
 
 const IMG_BASE_URL = 'https://image.tmdb.org/t/p/w780';
 
 function MediaCard({ item }) {
+    const location = useLocation();
+    const from = location.pathname + location.search + location.hash;
     const isPerson = item.media_type === 'person';
     const isTv = item.media_type === 'tv' || (!item.media_type && !item.title && item.name);
     const name = item.title || item.name || '';
@@ -11,7 +13,7 @@ function MediaCard({ item }) {
     const body = <>{image && <img src={`${IMG_BASE_URL}${image}`} alt={name} loading="lazy" />}<span className="card-title">{name}{isPerson ? ' (Person)' : ''}</span></>;
     return <li className="card">
         {isPerson ? <div className="discovery-person-card">{body}</div> : <>
-            <Link to={`/${isTv ? 'shows' : 'movies'}/${item.id}`} aria-label={name}>{body}</Link>
+            <Link to={`/${isTv ? 'shows' : 'movies'}/${item.id}`} state={{ discoveryReturn: from }} aria-label={name}>{body}</Link>
             <Icon className="icon library-icon" name="bookmark" title="Saved" />
         </>}
     </li>;

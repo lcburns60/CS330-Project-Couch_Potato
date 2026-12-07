@@ -1,32 +1,42 @@
 import { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
+import { readResults, writeSession, sessionKey } from '../utils/discoverySession.mjs';
 import { filterMedia, getFilterOptions } from '../api/mediaFilter.js';
 import { appendUnique, mergeOptions } from '../utils/discoveryState.mjs';
 import MediaCards from '../pages/mediacards';
 
 // Mount with a key derived from applied filters + query, so stale pages cannot
 // append to a newer search. Abort when the key changes or the page unmounts.
-function FilteredResults({ request, title }) {
-    const [items, setItems] = useState([]);
-    const [pageRequest, setPageRequest] = useState({ page: 1 });
-    const [pageInfo, setPageInfo] = useState(null);
-    const [loading, setLoading] = useState(true);
+function FilteredResults({ request, title, cacheKey, requestKey }) {
+    const [snapshot, setSnapshot] = useState(() => readResults(cacheKey, requestKey));
+    const items = snapshot?.items ?? [];
+    const pageInfo = snapshot?.pageInfo ?? null;
+    // A restored snapshot already includes all previously loaded pages.
+    const [pageRequest, setPageRequest] = useState(() => snapshot ? null : { page: 1 });
+    const [loading, setLoading] = useState(!snapshot);
     const [error, setError] = useState('');
     const [retry, setRetry] = useState(0);
     useEffect(() => {
+        if (!pageRequest) return;
         const controller = new AbortController();
         setLoading(true);
         setError('');
         filterMedia({ ...request, ...pageRequest }, { signal: controller.signal })
             .then(data => {
                 if (controller.signal.aborted) return;
-                setItems(old => appendUnique(old, data.results));
-                setPageInfo(data);
+                const { results, ...pageInfo } = data;
+                const savedAt = Date.now();
+                setSnapshot(old => ({ requestKey, savedAt,
+                    items: appendUnique(old?.items ?? [], results), pageInfo }));
             })
             .catch(err => { if (!controller.signal.aborted) setError(err.message || 'Unable to load results.'); })
             .finally(() => { if (!controller.signal.aborted) setLoading(false); });
         return () => controller.abort();
         // request is immutable for the lifetime of this keyed component.
     }, [pageRequest, retry]);
+    useEffect(() => {
+        if (snapshot) writeSession(cacheKey, snapshot);
+    }, [cacheKey, snapshot]);
     function loadMore() {
         if (loading || !pageInfo?.hasMore) return;
         setLoading(true);
@@ -72,8 +82,11 @@ function StreamingServices({ region }) {
 }
 
 export default function DiscoveryResults({ discovery, defaultContent }) {
+    const { pathname } = useLocation();
     if (discovery.streaming) return <StreamingServices region={discovery.filters.region ?? 'US'} />;
     if (!discovery.isFiltered) return defaultContent;
     const title = discovery.query ? `Search results for “${discovery.query}”` : discovery.activeCategory || 'Filtered results';
-    return <FilteredResults key={JSON.stringify(discovery.request)} request={discovery.request} title={title} />;
+    const requestKey = JSON.stringify(discovery.request);
+    return <FilteredResults key={`${pathname}:${requestKey}`} request={discovery.request} title={title}
+        requestKey={requestKey} cacheKey={sessionKey(pathname, 'results')} />;
 }
