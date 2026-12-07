@@ -1,0 +1,6 @@
+import { tmdbRequest } from './tmdbClient.js';
+import { createMediaFilter } from '../utils/mediaFilterCore.mjs';
+
+// Public interface for Home, Search, and the future filter menu.
+export const { filterMedia, getFilterOptions } = createMediaFilter(tmdbRequest);
+export { categoryFilters } from '../utils/mediaFilterCore.mjs';
