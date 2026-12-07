@@ -1,25 +1,63 @@
+import { useState } from 'react';
+
 import DiscoveryPanel from '../components/DiscoveryPanel';
 import DiscoveryResults from '../components/DiscoveryResults';
 import useDiscovery from '../utils/useDiscovery';
 import useLandingSections from '../utils/useLandingSections';
+import useRecentlyViewed from '../utils/useRecentlyViewed';
 import MediaCards from './mediacards';
 import './search.css';
 
+const RECENT_DISPLAY_COUNT = 10;
+const RECENT_LOAD_MORE_COUNT = 10;
+
 const LANDING = [
-    { title: 'Recent Searches' }, // Placeholder until per-user history is implemented.
-    { title: 'Watch Next', path: 'movie/now_playing', type: 'movie' },
     { title: 'Top Searches', path: 'trending/all/week' }
 ];
 
 export default function SearchPage() {
     const discovery = useDiscovery();
     const { sections, errors } = useLandingSections(LANDING);
+
+    const {
+        items: recentlyViewed,
+        error: recentlyViewedError,
+        authenticated
+    } = useRecentlyViewed();
+
+    const [recentDisplayCount, setRecentDisplayCount] =
+        useState(RECENT_DISPLAY_COUNT);
+
+    const landingSections = [
+        ...(authenticated
+            ? [{
+                title: 'Recently Viewed',
+                items: recentlyViewed,
+                displayCount: recentDisplayCount,
+                showPlaceholders: false,
+                onLoadMore: () => setRecentDisplayCount(
+                    count => count + RECENT_LOAD_MORE_COUNT
+                )
+            }]
+            : []),
+        ...sections
+    ];
+
     return <main>
         <DiscoveryPanel showSearch discovery={discovery} />
         <div className="content">
             <DiscoveryResults discovery={discovery} defaultContent={<>
-                {errors.map(error => <p className="discovery-message" role="alert" key={error}>{error}</p>)}
-                <MediaCards sections={sections} />
+                {recentlyViewedError &&
+                    <p className="discovery-message" role="alert">
+                        Recently Viewed: {recentlyViewedError}
+                    </p>
+                }
+                {errors.map(error =>
+                    <p className="discovery-message" role="alert" key={error}>
+                        {error}
+                    </p>
+                )}
+                <MediaCards sections={landingSections} />
             </>} />
         </div>
     </main>;

@@ -4,6 +4,7 @@ import { readResults, writeSession, sessionKey } from '../utils/discoverySession
 import { filterMedia, getFilterOptions } from '../api/mediaFilter.js';
 import { appendUnique, mergeOptions } from '../utils/discoveryState.mjs';
 import MediaCards from '../pages/mediacards';
+import LoadMoreButton from "./LoadMoreButton";
 
 // Mount with a key derived from applied filters + query, so stale pages cannot
 // append to a newer search. Abort when the key changes or the page unmounts.
@@ -47,8 +48,15 @@ function FilteredResults({ request, title, cacheKey, requestKey }) {
         {loading && <p className="discovery-message" role="status">Loading results…</p>}
         {error && <div className="discovery-message" role="alert">{error} <button type="button" onClick={() => { setLoading(true); setRetry(n => n + 1); }}>Retry</button></div>}
         {!loading && !error && items.length === 0 && <p className="discovery-message">{pageInfo?.hasMore ? 'No matches on the loaded pages. More pages are available.' : 'No matching results found.'}</p>}
-        {!error && pageInfo?.hasMore && <div className="discovery-message"><button type="button" disabled={loading} onClick={loadMore}>Load more</button></div>}
-    </>;
+        {!error && pageInfo?.hasMore && (
+            <LoadMoreButton
+                disabled={loading}
+                onClick={loadMore}
+            >
+                {loading ? "Loading..." : "Load More"}
+            </LoadMoreButton>
+        )}
+            </>;
 }
 
 // Separate directory, deliberately not a title-discovery query. TMDB does not

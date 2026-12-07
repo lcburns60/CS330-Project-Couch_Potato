@@ -41,3 +41,17 @@ export const authApi = {
     logout: () => apiRequest("/auth/logout", {method: "POST"}),
     register: (details) => apiRequest("/auth/register", {method: "POST", body: details})
 };
+
+export const userMediaApi = {
+    getRecent: (signal) =>
+        apiRequest("/user-media/recent", {signal}),
+
+    recordView: (mediaType, mediaId) =>
+        apiRequest("/user-media/recent", {
+            method: "POST",
+            body: {
+                mediaType,
+                mediaId
+            }
+        })
+};

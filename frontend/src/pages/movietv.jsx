@@ -5,6 +5,8 @@ import ReviewCard from "../components/ReviewCard";
 import TitlePrices from "../components/TitlePrices.jsx";
 import {loadReviews} from "../utils/reviews";
 import {tmdbRequest} from "../api/tmdbClient.js";
+import {userMediaApi} from "../api/client.js";
+import {useAuth} from "../context/AuthContext.jsx";
 
 import "./movietv.css";
 
@@ -12,6 +14,8 @@ import "./movietv.css";
 const IMG_BASE_URL = "https://image.tmdb.org/t/p/w500";
 
 export default function MovieTv() {
+    const {user} = useAuth();
+    const userId = user?.id;
     const navigate = useNavigate();
 
     // get search parameters from the URL for type and id
@@ -67,6 +71,14 @@ export default function MovieTv() {
 
                 if (!cancelled) {
                     setMedia(data);
+
+                    // Record the viewed title for authenticated users.
+                    if (userId) {
+                        userMediaApi.recordView(type, id)
+                            .catch(error => {
+                                console.error("Error recording view:", error);
+                            });
+                    }
                 }
             } catch (error) {
                 if (!cancelled) 
@@ -87,7 +99,7 @@ export default function MovieTv() {
         return () => {
             cancelled = true;
         };
-    }, [type, id]);
+    }, [type, id, userId]);
 
     // fetch reviews from the backend based on media type and id
     useEffect(() => {
