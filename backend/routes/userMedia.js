@@ -134,4 +134,152 @@ router.post("/recent", async (req, res) => {
     }
 });
 
+const SAVED_LIST_TYPES = ["favorite", "watchlist"];
+
+function validSavedMedia(mediaType, mediaId) {
+    const id = Number(mediaId);
+
+    return (
+        MEDIA_TYPES.includes(mediaType) &&
+        /^\d+$/.test(String(mediaId ?? "")) &&
+        Number.isSafeInteger(id) &&
+        id > 0 &&
+        id <= 4294967295
+    );
+}
+
+/**
+ * Retrieve the user's favorites or watchlist.
+ */
+router.get("/lists/:listType", async (req, res) => {
+    const {listType} = req.params;
+
+    if (!SAVED_LIST_TYPES.includes(listType)) {
+        return res.status(400).json({
+            error: "Invalid list type"
+        });
+    }
+
+    try {
+        const [rows] = await pool.execute(
+            `SELECT media_type AS mediaType,
+                    media_id AS mediaId
+             FROM user_media
+             WHERE user_id = ?
+               AND list_type = ?
+             ORDER BY updated_at DESC, media_type, media_id`,
+            [req.user.id, listType]
+        );
+
+        res.json(rows);
+    } catch (error) {
+        console.error("Error loading list:", error);
+        res.status(500).json({
+            error: "Failed to load list"
+        });
+    }
+});
+
+/**
+ * Determine which lists contain a particular title.
+ */
+router.get("/membership/:mediaType/:mediaId", async (req, res) => {
+    const {mediaType, mediaId} = req.params;
+
+    if (!validSavedMedia(mediaType, mediaId)) {
+        return res.status(400).json({
+            error: "Invalid media type or ID"
+        });
+    }
+
+    try {
+        const [rows] = await pool.execute(
+            `SELECT list_type
+             FROM user_media
+             WHERE user_id = ?
+               AND media_type = ?
+               AND media_id = ?
+               AND list_type IN ('favorite', 'watchlist')`,
+            [req.user.id, mediaType, Number(mediaId)]
+        );
+
+        res.json({
+            favorite: rows.some(row => row.list_type === "favorite"),
+            watchlist: rows.some(row => row.list_type === "watchlist")
+        });
+    } catch (error) {
+        console.error("Error checking list membership:", error);
+        res.status(500).json({
+            error: "Failed to check list membership"
+        });
+    }
+});
+
+/**
+ * Add a title to a list.
+ */
+router.put("/lists/:listType/:mediaType/:mediaId", async (req, res) => {
+    const {listType, mediaType, mediaId} = req.params;
+
+    if (
+        !SAVED_LIST_TYPES.includes(listType) ||
+        !validSavedMedia(mediaType, mediaId)
+    ) {
+        return res.status(400).json({
+            error: "Invalid list type, media type, or ID"
+        });
+    }
+
+    try {
+        await pool.execute(
+            `INSERT INTO user_media
+                (user_id, media_type, media_id, list_type)
+             VALUES (?, ?, ?, ?)
+             ON DUPLICATE KEY UPDATE updated_at = updated_at`,
+            [req.user.id, mediaType, Number(mediaId), listType]
+        );
+
+        res.json({saved: true});
+    } catch (error) {
+        console.error("Error adding title to list:", error);
+        res.status(500).json({
+            error: "Failed to add title"
+        });
+    }
+});
+
+/**
+ * Remove a title from a list.
+ */
+router.delete("/lists/:listType/:mediaType/:mediaId", async (req, res) => {
+    const {listType, mediaType, mediaId} = req.params;
+
+    if (
+        !SAVED_LIST_TYPES.includes(listType) ||
+        !validSavedMedia(mediaType, mediaId)
+    ) {
+        return res.status(400).json({
+            error: "Invalid list type, media type, or ID"
+        });
+    }
+
+    try {
+        await pool.execute(
+            `DELETE FROM user_media
+             WHERE user_id = ?
+               AND media_type = ?
+               AND media_id = ?
+               AND list_type = ?`,
+            [req.user.id, mediaType, Number(mediaId), listType]
+        );
+
+        res.json({saved: false});
+    } catch (error) {
+        console.error("Error removing title from list:", error);
+        res.status(500).json({
+            error: "Failed to remove title"
+        });
+    }
+});
+
 export default router;

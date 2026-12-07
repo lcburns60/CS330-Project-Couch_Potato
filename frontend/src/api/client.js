@@ -53,5 +53,28 @@ export const userMediaApi = {
                 mediaType,
                 mediaId
             }
-        })
+        }),
+
+    getList: (listType, signal) =>
+        apiRequest(`/user-media/lists/${listType}`, {
+            signal
+        }),
+
+    getMembership: (mediaType, mediaId, signal) =>
+        apiRequest(
+            `/user-media/membership/${mediaType}/${mediaId}`,
+            {signal}
+        ),
+
+    addToList: (listType, mediaType, mediaId) =>
+        apiRequest(
+            `/user-media/lists/${listType}/${mediaType}/${mediaId}`,
+            {method: "PUT"}
+        ),
+
+    removeFromList: (listType, mediaType, mediaId) =>
+        apiRequest(
+            `/user-media/lists/${listType}/${mediaType}/${mediaId}`,
+            {method: "DELETE"}
+        )
 };

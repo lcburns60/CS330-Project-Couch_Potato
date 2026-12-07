@@ -5,6 +5,7 @@ import {BrowserRouter, Route, Routes, Outlet} from "react-router-dom";
 import {IconSprite} from "./components/Icon";
 import {RedirectIfAuthenticated, RequireAuth} from "./components/RouteGuards";
 import {AuthProvider} from "./context/AuthContext";
+import {useAuth} from "../context/AuthContext.jsx";
 import AccountPage from "./pages/account";
 import PageHeader from "./pages/header";
 import HomePage from "./pages/home";

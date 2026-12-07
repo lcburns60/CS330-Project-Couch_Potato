@@ -4,6 +4,7 @@ import {Link} from "react-router-dom";
 import Icon from "../components/Icon";
 import ReviewCard from "../components/ReviewCard";
 import {deleteReview as deleteReviewRequest, loadMyReviews} from "../utils/reviews";
+import {useAuth} from "../context/AuthContext.jsx";
 
 import "./profile.css";
 
@@ -24,7 +25,11 @@ function loadProfile() {
         bio: "Hi my name is bobby hill i'm 11 years old and live in texas and i want to be a prop comic when i grow up"
     };
     try {
-        return JSON.parse(localStorage.getItem("profile")) || fallback;
+        const {username} = useAuth();
+
+        const profilePath = user
+            ? `/profile/${encodeURIComponent(user.username)}`
+            : "/login";
     } catch {
         return fallback;
     }

@@ -7,6 +7,7 @@ import {loadReviews} from "../utils/reviews";
 import {tmdbRequest} from "../api/tmdbClient.js";
 import {userMediaApi} from "../api/client.js";
 import {useAuth} from "../context/AuthContext.jsx";
+import useMediaLists from "../utils/useMediaLists.js";
 
 import "./movietv.css";
 
@@ -32,8 +33,13 @@ export default function MovieTv() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
 
-    const [bookmarked, setBookmarked] = useState(false);
-    const [watchlisted, setWatchlisted] = useState(false);
+    const {
+    bookmarked,
+    watchlisted,
+    disabled: listsDisabled,
+    message: listMessage,
+    toggle: toggleMediaList
+    } = useMediaLists(userId, type, id);
     const [showReviewForm, setShowReviewForm] = useState(false);
     const [showAllReviews, setShowAllReviews] = useState(false);
     const [message, setMessage] = useState("");
@@ -205,14 +211,8 @@ export default function MovieTv() {
                             className={`round-action ${bookmarked ? "selected" : ""}`}
                             aria-label="Toggle favorites"
                             aria-pressed={bookmarked}
-                            onClick={() => {
-                                setBookmarked(!bookmarked);
-                                setMessage(
-                                    bookmarked
-                                        ? "Removed from your favorites."
-                                        : "Added to your favorites!"
-                                );
-                            }}
+                            disabled={listsDisabled || loading || Boolean(error)}
+                            onClick={() => toggleMediaList("favorite")}
                         >
                             <span className="bookmark-symbol">
                                 <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -239,20 +239,19 @@ export default function MovieTv() {
                             className={`round-action ${watchlisted ? "selected" : ""}`}
                             aria-label="Toggle watchlist"
                             aria-pressed={watchlisted}
-                            onClick={() => {
-                                setWatchlisted(!watchlisted);
-                                setMessage(
-                                    watchlisted
-                                        ? "Removed from your watchlist."
-                                        : "Added to your watchlist!"
-                                );
-                            }}
+                            disabled={listsDisabled || loading || Boolean(error)}
+                            onClick={() => toggleMediaList("watchlist")}
                         >
                             <span className="clock-symbol">◷</span>
                         </button>
 
                         <p>Planning for a future watch? Save it to your watchlist!</p>
                     </div>
+                    {listMessage && (
+                        <p className="movie-status" role="status">
+                            {listMessage}
+                        </p>
+                    )}
                 </section>
 
                 <section className="movie-info-column">

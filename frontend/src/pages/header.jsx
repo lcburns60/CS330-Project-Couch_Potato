@@ -4,8 +4,14 @@ import {Link} from "react-router-dom";
 import Icon from "../components/Icon";
 import {useAuth} from "../context/AuthContext";
 
+
 export default function PageHeader() {
     const {logout} = useAuth();
+    const {user} = useAuth();
+
+    const profilePath = user
+        ? `/profile/${encodeURIComponent(user.username)}`
+        : "/login";
     return (
         <header className="site-header">
             <div className="site-header__left">
@@ -22,7 +28,7 @@ export default function PageHeader() {
 
                         {/* Profile */}
                         <li>
-                            <Link className="nav-btn" to="/profile/bobbyhill">
+                            <Link className="nav-btn" to={profilePath}>
                                 <Icon name="person" title="Profile" />
                             </Link>
                         </li>
@@ -31,8 +37,7 @@ export default function PageHeader() {
                         <li>
                             <Link
                                 className="nav-btn nav-btn--circle"
-                                to="/profile/bobbyhill/library"
-                            >
+                                to={user ? `${profilePath}/library` : "/login"}>
                                 <Icon className="icon library-icon" name="bookmark" title="Saved" />
                             </Link>
                         </li>

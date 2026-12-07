@@ -101,6 +101,15 @@
     background: #625b28;
 }
 
+.round-action:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.round-action:not(:disabled) {
+    cursor: pointer;
+}
+
 .bookmark-symbol {
     display: inline-flex;
     align-items: center;
