@@ -1,11 +1,12 @@
 import {StrictMode} from "react";
 import {createRoot} from "react-dom/client";
-import {BrowserRouter, Route, Routes, Outlet} from "react-router-dom";
+import {BrowserRouter, Route, Routes, Outlet, Navigate, useParams} from "react-router-dom";
 
 import {IconSprite} from "./components/Icon";
 import {RedirectIfAuthenticated, RequireAuth} from "./components/RouteGuards";
-import {AuthProvider} from "./context/AuthContext";
-import {useAuth} from "../context/AuthContext.jsx";
+import {AuthProvider, useAuth} from "./context/AuthContext";
+import {MediaListsProvider} from "./context/MediaListsContext";
+import LibraryPage from "./pages/library";
 import AccountPage from "./pages/account";
 import PageHeader from "./pages/header";
 import HomePage from "./pages/home";
@@ -27,6 +28,17 @@ function Layout() {
     );
 }
 
+// These are private, account-owned pages. The URL is not an authorization token.
+function OwnProfileRoute({library = false}) {
+    const {user} = useAuth();
+    const {username} = useParams();
+    if (!user?.username) return <Navigate to="/login" replace />;
+    if (username !== user.username) {
+        return <Navigate to={`/profile/${encodeURIComponent(user.username)}${library ? "/library" : ""}`} replace />;
+    }
+    return library ? <LibraryPage /> : <ProfilePage />;
+}
+
 const publicRoutes = [];
 
 const protectedRoutes = [
@@ -37,31 +49,33 @@ const protectedRoutes = [
     {path: "movies/:slug", element: <MovieTv />},
     {path: "home", element: <HomePage />},
     {path: "account", element: <AccountPage />},
-    {path: "profile/bobbyhill", element: <ProfilePage />},
-    {path: "profile/bobbyhill/library", element: <ProfilePage />}
+    {path: "profile/:username", element: <OwnProfileRoute />},
+    {path: "profile/:username/library", element: <OwnProfileRoute library /> }
 ];
 
 function App() {
     return (
         <AuthProvider>
             <BrowserRouter>
-                <Routes>
-                    <Route element={<Layout />}>
-                        <Route index element={<MainPage />} />
-                        <Route element={<RedirectIfAuthenticated />}>
-                            <Route path="login" element={<LoginPage />} />
-                            <Route path="signup" element={<SignUpPage />} />
-                        </Route>
-                        {publicRoutes.map((route) => (
-                            <Route key={route.path} {...route} />
-                        ))}
-                        <Route element={<RequireAuth />}>
-                            {protectedRoutes.map((route) => (
+                <MediaListsProvider>
+                    <Routes>
+                        <Route element={<Layout />}>
+                            <Route index element={<MainPage />} />
+                            <Route element={<RedirectIfAuthenticated />}>
+                                <Route path="login" element={<LoginPage />} />
+                                <Route path="signup" element={<SignUpPage />} />
+                            </Route>
+                            {publicRoutes.map((route) => (
                                 <Route key={route.path} {...route} />
                             ))}
+                            <Route element={<RequireAuth />}>
+                                {protectedRoutes.map((route) => (
+                                    <Route key={route.path} {...route} />
+                                ))}
+                            </Route>
                         </Route>
-                    </Route>
-                </Routes>
+                    </Routes>
+                </MediaListsProvider>
             </BrowserRouter>
         </AuthProvider>
     );

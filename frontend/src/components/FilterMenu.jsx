@@ -59,7 +59,7 @@ function KeywordPicker({ values = [], onChange }) {
     </fieldset>;
 }
 
-export default function FilterMenu({ filters, query, showSearch, onApply, onCancel }) {
+export default function FilterMenu({ filters, query, showSearch, onApply, onCancel, library = false }) {
     const [draft, setDraft] = useState(() => ({ ...filters, mediaTypes: filters.mediaTypes ?? [...DEFAULT_TYPES] }));
     const [options, setOptions] = useState(null);
     const [optionsError, setOptionsError] = useState('');
@@ -113,7 +113,7 @@ export default function FilterMenu({ filters, query, showSearch, onApply, onCanc
                 setDraft(old => ({ ...old, mediaTypes: value, certification: value.length === 1 && value[0] === old.certification?.split(':')[0] ? old.certification : '' }));
             }} />
             <fieldset><legend>Sort</legend><label>Sort by <select value={draft.sort ?? 'auto'} onChange={e => update('sort', e.target.value)}>
-                <option value="auto">Automatic (relevance or popularity)</option><option value="popularity">Popularity</option><option value="relevance">Relevance</option><option value="rating">Highest rated</option><option value="newest">Newest</option>
+                <option value="auto">{library ? "Automatic (recently saved)" : "Automatic (relevance or popularity)"}</option><option value="popularity">Popularity</option><option value="relevance">{library ? "Recently saved" : "Relevance"}</option><option value="rating">Highest rated</option><option value="newest">Newest</option>
             </select></label></fieldset>
             <CheckOptions legend="Genres (any selected)" options={retainSelected(genres, draft.genreIds)} values={draft.genreIds} onChange={value => update('genreIds', value)} />
             <CheckOptions legend="Streaming services (any selected)" options={retainSelected(providers, draft.providerIds)} values={draft.providerIds} onChange={value => update('providerIds', value)} />

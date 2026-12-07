@@ -1,118 +1,34 @@
-import {useEffect, useState} from "react";
-import {userMediaApi} from "../api/client.js";
+import {useState} from 'react';
+import {mediaKey, useSavedLists} from '../context/MediaListsContext.jsx';
 
+// Same public interface as the original details-page hook, but now shared.
 export default function useMediaLists(userId, mediaType, mediaId) {
-    const key = JSON.stringify([userId, mediaType, mediaId]);
-    const [state, setState] = useState(null);
-
-    useEffect(() => {
-        if (!userId) {
-            setState(null);
-            return;
-        }
-
-        const controller = new AbortController();
-
-        setState({
-            key,
-            controller,
-            favorite: false,
-            watchlist: false,
-            ready: false,
-            saving: false,
-            message: ""
-        });
-
-        function update(values) {
-            if (controller.signal.aborted) return;
-
-            setState(old =>
-                old?.controller === controller
-                    ? {...old, ...values}
-                    : old
-            );
-        }
-
-        userMediaApi
-            .getMembership(mediaType, mediaId, controller.signal)
-            .then(data => {
-                update({
-                    favorite: data.favorite,
-                    watchlist: data.watchlist,
-                    ready: true
-                });
-            })
-            .catch(error => {
-                update({
-                    message: error.message
-                });
-            });
-
-        return () => controller.abort();
-    }, [key, userId, mediaType, mediaId]);
-
-    // Do not display another title's saved status.
-    const current = state?.key === key ? state : null;
+    const {membership, pending, ready, error, toggle: toggleSaved} = useSavedLists();
+    const key = mediaKey(mediaType, mediaId);
+    const statusKey = JSON.stringify([userId, key]);
+    const [status, setStatus] = useState(null);
+    const enabled = Boolean(userId) && ready && ['movie', 'tv'].includes(mediaType);
+    const saving = pending.has(`favorite:${key}`) || pending.has(`watchlist:${key}`);
 
     async function toggle(listType) {
-        if (
-            !current?.ready ||
-            current.saving ||
-            !["favorite", "watchlist"].includes(listType)
-        ) return;
-
-        const {controller} = current;
-        const wasSaved = current[listType];
-        const label = listType === "favorite"
-            ? "favorites"
-            : "watchlist";
-
-        function update(values) {
-            if (controller.signal.aborted) return;
-
-            setState(old =>
-                old?.controller === controller
-                    ? {...old, ...values}
-                    : old
-            );
-        }
-
-        update({
-            saving: true,
-            message: ""
-        });
-
+        if (!enabled || saving) return;
         try {
-            const result = wasSaved
-                ? await userMediaApi.removeFromList(
-                    listType, mediaType, mediaId
-                )
-                : await userMediaApi.addToList(
-                    listType, mediaType, mediaId
-                );
-
-            update({
-                [listType]: result.saved,
-                message: result.saved
-                    ? `Added to your ${label}!`
-                    : `Removed from your ${label}.`
-            });
-        } catch (error) {
-            update({
-                message: error.message
-            });
-        } finally {
-            update({
-                saving: false
-            });
+            const saved = await toggleSaved(listType, mediaType, mediaId);
+            if (saved === null) return;
+            const label = listType === 'favorite' ? 'favorites' : 'watchlist';
+            setStatus({key: statusKey, message: saved ? `Added to your ${label}!` : `Removed from your ${label}.`, error: ''});
+        } catch (err) {
+            const message = err.message || 'Unable to save title.';
+            setStatus({key: statusKey, message, error: message});
         }
     }
 
     return {
-        bookmarked: current?.favorite ?? false,
-        watchlisted: current?.watchlist ?? false,
-        disabled: !current?.ready || current.saving,
-        message: current?.message ?? "",
+        bookmarked: enabled && membership.favorite.has(key),
+        watchlisted: enabled && membership.watchlist.has(key),
+        disabled: !enabled || saving,
+        message: error || (status?.key === statusKey ? status.message : ''),
+        error: status?.key === statusKey ? status.error : '',
         toggle
     };
 }

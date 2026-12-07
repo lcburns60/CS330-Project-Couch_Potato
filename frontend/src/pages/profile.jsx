@@ -1,5 +1,5 @@
 import {useEffect, useState} from "react";
-import {Link} from "react-router-dom";
+import {Link, useNavigate} from "react-router-dom";
 
 import Icon from "../components/Icon";
 import ReviewCard from "../components/ReviewCard";
@@ -8,37 +8,49 @@ import {useAuth} from "../context/AuthContext.jsx";
 
 import "./profile.css";
 
-// Read saved reviews from localStorage
-//function loadReviews() {
-//    try {
-//        const saved = JSON.parse(localStorage.getItem("reviews"));
-//        return Array.isArray(saved) ? saved : [];
-//    } catch {
-//        return [];
-//    }
-//}
-
-// Read saved profile or use default profile
-function loadProfile() {
+function loadProfile(user) {
     const fallback = {
-        username: "bobbyhill",
-        bio: "Hi my name is bobby hill i'm 11 years old and live in texas and i want to be a prop comic when i grow up"
+        username: user?.username ?? "",
+        bio: ""
     };
-    try {
-        const {username} = useAuth();
 
-        const profilePath = user
-            ? `/profile/${encodeURIComponent(user.username)}`
-            : "/login";
+    if (!user?.id) return fallback;
+
+    try {
+        const saved = JSON.parse(
+            localStorage.getItem(`profile:${user.id}`)
+        );
+
+        return {
+            username: user.username,
+            bio: typeof saved?.bio === "string"
+                ? saved.bio
+                : ""
+        };
     } catch {
         return fallback;
     }
 }
 
 export default function ProfilePage() {
-    const [profile, setProfile] = useState(loadProfile);
+    const {user} = useAuth();
+    const navigate = useNavigate();
+
+    const libraryPath = user
+        ? `/profile/${encodeURIComponent(user.username)}/library`
+        : "/login";
+
+    const [profile, setProfile] = useState(
+        () => loadProfile(user)
+    );
+
     const [editing, setEditing] = useState(false);
 
+    useEffect(() => {
+        setProfile(loadProfile(user));
+        setEditing(false);
+    }, [user?.id, user?.username]);
+    
     // Reviews can now be updated and deleted
     // Reviews come from the API (newest first)
     const [reviews, setReviews] = useState([]);
@@ -63,7 +75,10 @@ export default function ProfilePage() {
     // Save profile changes
     function toggleEdit() {
         if (editing) {
-            localStorage.setItem("profile", JSON.stringify(profile));
+            localStorage.setItem(
+                `profile:${user.id}`,
+                JSON.stringify(profile)
+            );
         }
         setEditing(!editing);
     }
@@ -106,17 +121,6 @@ export default function ProfilePage() {
                             <button type="button" onClick={toggleEdit}>
                                 {editing ? "Save Profile" : "Edit Profile"}
                             </button>
-
-                            <button
-                                type="button"
-                                onClick={() => {
-                                    if (editing)
-                                        localStorage.setItem("profile", JSON.stringify(profile));
-                                    setEditing(!editing);
-                                }}
-                            >
-                                {editing ? "Save Profile" : "Edit Profile"}
-                            </button>
                         </div>
                     </div>
                 </div>
@@ -139,7 +143,12 @@ export default function ProfilePage() {
                 </div>
 
                 {/* SEARCH PERSONAL LIBRARY */}
-                <button type="button">Search Personal Library</button>
+                <button
+                    type="button"
+                    onClick={() => navigate(libraryPath)}
+                >
+                    Search Personal Library
+                </button>
 
                 {/* ACCOUNT DETAILS */}
                 <div className="account-details">

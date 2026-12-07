@@ -186,6 +186,28 @@ function merge(groups, sort) {
     return items;
 }
 
+// Filter fully hydrated saved titles, not TMDB's global discovery results.
+// Automatic/relevance preserves saved-list order. Explicit sorts apply globally.
+export function filterSavedMedia(items, options = {}) {
+    const f = normalize(options);
+    const query = f.query.toLocaleLowerCase('en-US');
+    const matches = items.filter(item => {
+        const type = item.media_type;
+        if (!TITLE_TYPES.includes(type) || !f.mediaTypes.includes(type)) return false;
+        if (f.certificationType && type !== f.certificationType) return false;
+        if (query && ![item.title, item.name, item.original_title, item.original_name]
+            .some(name => typeof name === 'string' && name.toLocaleLowerCase('en-US').includes(query))) return false;
+        const summary = { ...item, genre_ids: item.genre_ids ?? item.genres?.map(genre => genre.id) };
+        if (!matchesTitle(summary, f)) return false;
+        if ((f.minRuntime !== undefined || f.maxRuntime !== undefined) && !matchesRuntime(item, type, f)) return false;
+        if (f.keywordIds.length && !f.keywordIds.some(id => (item.keywords?.keywords ?? item.keywords?.results ?? []).some(k => k.id === id))) return false;
+        if (f.certificationValue && !matchesCertification(item, type, f.certificationValue)) return false;
+        if (f.availability && !matchesAvailability(item['watch/providers'], f)) return false;
+        return true;
+    });
+    return merge([matches], options.sort ?? 'relevance');
+}
+
 export function createMediaFilter(request) {
     async function filterMedia(options = {}, { signal } = {}) {
         const f = normalize(options);

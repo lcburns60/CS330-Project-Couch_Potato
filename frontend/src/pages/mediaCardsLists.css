@@ -1,0 +1,25 @@
+/* Overlay is a sibling of the title link, not a nested interactive control. */
+.card:has(> .media-favorite-button) { position: relative; }
+.card > .media-favorite-button {
+    position: absolute;
+    z-index: 2;
+    top: 8px;
+    right: 8px;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    margin: 0;
+    padding: 7px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    background: #fff;
+    color: #222;
+    cursor: pointer;
+}
+.card > .media-favorite-button .icon { width: 100%; height: 100%; color: inherit; }
+.card > .media-favorite-button.selected { background: #625b28; color: white; border-color: #625b28; }
+.card > .media-favorite-button:not(:disabled):hover { filter: brightness(.88); }
+.card > .media-favorite-button:disabled { opacity: .55; cursor: not-allowed; }
+.card > .media-favorite-button:focus-visible { outline: 2px solid #3279d3; outline-offset: 2px; }
+.media-favorite-error { display: block; padding: 4px; background: white; color: #8b1818; font-size: .8rem; overflow-wrap: anywhere; }

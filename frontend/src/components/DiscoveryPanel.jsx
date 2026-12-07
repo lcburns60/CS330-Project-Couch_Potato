@@ -10,7 +10,7 @@ export const categories = [
     { label: 'New & Popular' }, { label: 'Comedy' }, { label: 'Horror' }
 ];
 
-export default function DiscoveryPanel({ showSearch = false, discovery }) {
+export default function DiscoveryPanel({ showSearch = false, discovery, library = false }) {
     const { filters, query, streaming, activeCategory, applyFilters, selectCategory, search, clearAll } = discovery;
     const [text, setText] = useState(query);
     const [menuOpen, setMenuOpen] = useState(false);
@@ -28,7 +28,7 @@ export default function DiscoveryPanel({ showSearch = false, discovery }) {
                 <form className="category-tabs discovery-search-form" id="discovery-search" onSubmit={submitSearch}>
                     <button type="submit" aria-label="Search"><Icon name="search" /></button>
                     <input id="discovery-search-input" className="search-input" type="search" name="q"
-                        placeholder="Search titles" aria-label="Search titles" value={text}
+                        placeholder={library ? "Search your library" : "Search titles"} aria-label="Search titles" value={text}
                         onChange={event => setText(event.target.value)} />
                 </form>
             )}
@@ -37,7 +37,7 @@ export default function DiscoveryPanel({ showSearch = false, discovery }) {
                     aria-controls={menuOpen ? 'discovery-filter-menu' : undefined}
                     className={!streaming && hasFilters(filters) ? 'discovery-selected' : undefined}
                     onClick={() => setMenuOpen(open => !open)}><Icon name="sliders" /></button>
-                {categories.map(({ label }) => (
+                {categories.filter(({ label }) => !library || label !== "Streaming Services").map(({ label }) => (
                     <button key={label} type="button" aria-pressed={activeCategory === label}
                         className={activeCategory === label ? 'discovery-selected' : undefined}
                         onClick={() => { setMenuOpen(false); selectCategory(label); }}>
@@ -45,7 +45,7 @@ export default function DiscoveryPanel({ showSearch = false, discovery }) {
                     </button>
                 ))}
             </div>
-            {menuOpen && <FilterMenu filters={filters} query={query} showSearch={showSearch}
+            {menuOpen && <FilterMenu filters={filters} query={query} showSearch={showSearch && !library} library={library}
                 onCancel={() => setMenuOpen(false)}
                 onApply={next => { applyFilters(next); setMenuOpen(false); }} />}
             {(query || hasFilters(filters) || streaming) && (
