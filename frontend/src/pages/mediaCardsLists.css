@@ -1,25 +1,86 @@
-/* Overlay is a sibling of the title link, not a nested interactive control. */
-.card:has(> .media-favorite-button) { position: relative; }
+/* Position the bookmark over the media card */
+.card:has(> .media-favorite-button) {
+    position: relative;
+}
+
 .card > .media-favorite-button {
     position: absolute;
     z-index: 2;
     top: 8px;
     right: 8px;
+
     display: grid;
     place-items: center;
+
     width: 36px;
     height: 36px;
     margin: 0;
-    padding: 7px;
-    border: 1px solid #ccc;
-    border-radius: 5px;
-    background: #fff;
-    color: #222;
+    padding: 3px;
+
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+
     cursor: pointer;
 }
-.card > .media-favorite-button .icon { width: 100%; height: 100%; color: inherit; }
-.card > .media-favorite-button.selected { background: #625b28; color: white; border-color: #625b28; }
-.card > .media-favorite-button:not(:disabled):hover { filter: brightness(.88); }
-.card > .media-favorite-button:disabled { opacity: .55; cursor: not-allowed; }
-.card > .media-favorite-button:focus-visible { outline: 2px solid #3279d3; outline-offset: 2px; }
-.media-favorite-error { display: block; padding: 4px; background: white; color: #8b1818; font-size: .8rem; overflow-wrap: anywhere; }
+
+/* Unselected bookmark */
+.media-bookmark-icon {
+    width: 100%;
+    height: 100%;
+
+    fill: transparent;
+    stroke: white;
+    stroke-width: 1.8;
+    stroke-linejoin: round;
+
+    filter: drop-shadow(0 0 1px black)
+            drop-shadow(0 0 2px black);
+
+    transition: fill 0.15s ease;
+}
+
+/* Selected bookmark */
+.card > .media-favorite-button.selected {
+    background: transparent;
+}
+
+.media-favorite-button.selected .media-bookmark-icon {
+    fill: #625b28;
+}
+
+/* Hover */
+.card > .media-favorite-button:not(:disabled):hover {
+    background: transparent;
+}
+
+.media-favorite-button:not(:disabled):hover .media-bookmark-icon {
+    fill: rgba(255, 255, 255, 0.3);
+}
+
+.media-favorite-button.selected:not(:disabled):hover .media-bookmark-icon {
+    fill: #8a8038;
+}
+
+/* Disabled state */
+.card > .media-favorite-button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+/* Keyboard accessibility */
+.card > .media-favorite-button:focus-visible {
+    outline: 2px solid #3279d3;
+    outline-offset: 2px;
+}
+
+/* Error message */
+.media-favorite-error {
+    display: block;
+    padding: 4px;
+    background: white;
+    color: #8b1818;
+    font-size: 0.8rem;
+    overflow-wrap: anywhere;
+}

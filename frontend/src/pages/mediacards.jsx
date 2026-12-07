@@ -1,5 +1,4 @@
 import { Link, useLocation } from 'react-router-dom';
-import Icon from '../components/Icon';
 import LoadMoreButton from '../components/LoadMoreButton';
 import {useAuth} from '../context/AuthContext';
 import useMediaLists from '../utils/useMediaLists.js';
@@ -18,7 +17,13 @@ function FavoriteButton({mediaType, mediaId, name}) {
             aria-pressed={bookmarked}
             title={error || (disabled && message) || (bookmarked ? 'Remove from favorites' : 'Add to favorites')}
             disabled={disabled} onClick={() => toggle('favorite')}>
-            <Icon className="icon" name="bookmark" />
+            <svg
+                className="media-bookmark-icon"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+            >
+                <path d="M5 3 H19 V21 L12 16 L5 21 Z" />
+            </svg>
         </button>
         {error && <span className="media-favorite-error" role="alert">{error}</span>}
     </>;
