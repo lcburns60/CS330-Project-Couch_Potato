@@ -1,8 +1,10 @@
-import {Link} from "react-router-dom";
+import {useNavigate} from "react-router-dom";
 
 import styles from "./main.module.css";
 
 export default function MainPage() {
+    const navigate = useNavigate();
+
     return (
         <main className={styles.landing}>
             <div className={styles.logo}>
@@ -52,13 +54,22 @@ export default function MainPage() {
 
             <p className={styles.tagline}>The cheapest offers for movies and TV shows</p>
 
-            <div className={styles.actions}>
-                <Link to="/login" className={styles.btn}>
+           <div className={styles.actions}>
+                <button
+                    type="button"
+                    className={styles.btn}
+                    onClick={() => navigate("/login")}
+                >
                     Login
-                </Link>
-                <Link to="/signup" className={styles.btn}>
+                </button>
+
+                <button
+                    type="button"
+                    className={styles.btn}
+                    onClick={() => navigate("/signup")}
+                >
                     Sign Up
-                </Link>
+                </button>
             </div>
         </main>
     );

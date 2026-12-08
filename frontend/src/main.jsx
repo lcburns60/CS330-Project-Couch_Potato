@@ -59,15 +59,18 @@ function App() {
             <BrowserRouter>
                 <MediaListsProvider>
                     <Routes>
-                        <Route element={<Layout />}>
-                            <Route index element={<MainPage />} />
-                            <Route element={<RedirectIfAuthenticated />}>
+                        {/* Landing, login, and signup pages without header */}
+                        <Route index element={<MainPage />} />
+                        <Route element={<RedirectIfAuthenticated />}>
                                 <Route path="login" element={<LoginPage />} />
                                 <Route path="signup" element={<SignUpPage />} />
-                            </Route>
+                        </Route>
+                        {/* Pages with shared header */}
+                        <Route element={<Layout />}>
                             {publicRoutes.map((route) => (
                                 <Route key={route.path} {...route} />
                             ))}
+
                             <Route element={<RequireAuth />}>
                                 {protectedRoutes.map((route) => (
                                     <Route key={route.path} {...route} />
