@@ -24,7 +24,7 @@ export default function SignUpPage() {
     return (
         <main className="login-page">
             <section className="login-container">
-                <h1 className="login-title">Sign Up</h1>
+                <h1 className="login-title">Become a Couch Potato</h1>
                 <form className="login-form" onSubmit={submit}>
                     <FormField label="Email" htmlFor="signup-email">
                         <input
@@ -59,7 +59,9 @@ export default function SignUpPage() {
                         </p>
                     )}
                     <button type="submit">Create account</button>
-                    <Link to="/login">Already have an account?</Link>
+                    <button type="btn" onClick={() => navigate("/login")}>
+                        Already have an account?
+                    </button>
                 </form>
             </section>
         </main>

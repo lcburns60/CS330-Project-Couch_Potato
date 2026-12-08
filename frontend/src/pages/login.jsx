@@ -34,7 +34,7 @@ export default function LoginPage({setAuthenticated}) {
     return (
         <main className="login-page">
             <section className="login-container">
-                <h1>Login to Couch Potato</h1>
+                <h1 className="login-title">Login to Couch Potato</h1>
                 <form className="login-form" onSubmit={handleLogin}>
                     <FormField label="Username" htmlFor="login-username">
                         <input
@@ -74,6 +74,9 @@ export default function LoginPage({setAuthenticated}) {
                             {submitting ? "Logging in..." : "Login"}
                         </button>
                     </p>
+                    <button type="btn" onClick={() => navigate("/signup")}>
+                        Don't have an account?
+                    </button>
                 </form>
             </section>
         </main>

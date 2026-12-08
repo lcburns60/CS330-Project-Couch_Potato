@@ -77,11 +77,32 @@
 /* ---------- Buttons ---------- */
 .actions {
     display: flex;
-    flex-direction: row;
     justify-content: center;
-    align-items: center;
-    gap: clamp(40px, 12vw, 230px);
     flex-wrap: wrap;
+    gap: 50px;
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 180px;
+    padding: 12px 24px;
+
+    background-color: #2424241d;
+    color: #000000;
+
+    border: 1px solid transparent;
+    border-radius: 0px;
+
+    font-family: inherit;
+    font-size: 30px;
+    font-weight: 450;
+}
+
+.btn:hover {
+    background-color: #44444444;
 }
 
 /* ---------- Small screens ---------- */
