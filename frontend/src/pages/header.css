@@ -1,0 +1,79 @@
+/* ==================================================
+   HEADER LOGO
+   ================================================== */
+
+.site-header .header-logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 4px;
+
+    text-decoration: none;
+    background: transparent;
+    border: none;
+    flex-shrink: 0;
+}
+
+.site-header .header-logo-icon {
+    display: block;
+
+    width: 56px;
+    height: auto;
+}
+
+
+/* ==================================================
+   ACCOUNT PROFILE IMAGE
+   ================================================== */
+
+.site-header .profile-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 42px;
+    height: 42px;
+    padding: 0;
+
+    border: 1px solid #000;
+    border-radius: 50%;
+
+    box-sizing: border-box;
+    overflow: hidden;
+    flex-shrink: 0;
+
+    background: #d9d9d9;
+
+    transition: box-shadow 0.15s ease;
+}
+
+.site-header .header-avatar {
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+}
+
+.site-header .profile-icon:hover {
+    box-shadow: 0 0 0 2px #777;
+}
+
+
+/* ==================================================
+   NAVIGATION BUTTONS
+   ================================================== */
+
+.site-header .main-nav .nav-btn {
+    border: 1px solid #000;
+    border-radius: 3px;
+    box-sizing: border-box;
+}
+
+/* Enlarge only the library bookmark icon */
+.site-header .nav-btn .header-bookmark-icon {
+    transform: scale(1.6);
+    transform-origin: center;
+}

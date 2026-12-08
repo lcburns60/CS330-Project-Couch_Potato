@@ -152,6 +152,8 @@ export default function ProfilePage() {
             const imageDataUrl = await prepareAvatar(file);
             const data = await accountApi.updateAvatar(imageDataUrl);
             setProfile(data);
+
+            window.dispatchEvent(new Event("avatar-updated"));
         } catch (err) {
             setProfileError(err.message);
         } finally {
@@ -165,6 +167,8 @@ export default function ProfilePage() {
         try {
             await accountApi.removeAvatar();
             setProfile((current) => ({...current, avatarDataUrl: null}));
+            
+            window.dispatchEvent(new Event("avatar-updated"));
         } catch (err) {
             setProfileError(err.message);
         } finally {
