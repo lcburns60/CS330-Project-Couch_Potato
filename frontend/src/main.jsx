@@ -59,24 +59,39 @@ function App() {
             <BrowserRouter>
                 <MediaListsProvider>
                     <Routes>
-                        {/* Landing, login, and signup pages without header */}
+                        {/* Landing page */}
                         <Route index element={<MainPage />} />
-                        <Route element={<RedirectIfAuthenticated />}>
-                                <Route path="login" element={<LoginPage />} />
-                                <Route path="signup" element={<SignUpPage />} />
-                        </Route>
-                        {/* Pages with shared header */}
-                        <Route element={<Layout />}>
-                            {publicRoutes.map((route) => (
-                                <Route key={route.path} {...route} />
-                            ))}
 
-                            <Route element={<RequireAuth />}>
+                        {/* Guest-only pages */}
+                        <Route element={<RedirectIfAuthenticated />}>
+                            <Route path="login" element={<LoginPage />} />
+                            <Route path="signup" element={<SignUpPage />} />
+                        </Route>
+
+                        {/* Public pages */}
+                        {publicRoutes.map((route) => (
+                            <Route key={route.path} {...route} />
+                        ))}
+
+                        {/* Authenticated pages with shared header */}
+                        <Route element={<RequireAuth />}>
+                            <Route element={<Layout />}>
                                 {protectedRoutes.map((route) => (
                                     <Route key={route.path} {...route} />
                                 ))}
                             </Route>
                         </Route>
+
+                        {/* Handle nonexistent routes */}
+                        <Route
+                            path="*"
+                            element={
+                                <main>
+                                    <h1>404 - Page Not Found</h1>
+                                    <p>The requested page does not exist.</p>
+                                </main>
+                            }
+                        />
                     </Routes>
                 </MediaListsProvider>
             </BrowserRouter>
