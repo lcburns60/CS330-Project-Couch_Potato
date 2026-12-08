@@ -209,7 +209,7 @@ export default function ProfilePage() {
                 <div className="btn-row profile-bio-actions">
                     {editing ? (
                         <>
-                            <button type="button" onClick={saveBio} disabled={busy}>Save Profile</button>
+                            <button type="button" onClick={saveBio} disabled={busy}>Save Bio</button>
                             <button type="button" onClick={() => setEditing(false)} disabled={busy}>Cancel</button>
                         </>
                     ) : (
