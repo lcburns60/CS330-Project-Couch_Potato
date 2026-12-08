@@ -193,29 +193,29 @@ export default function ProfilePage() {
                     </div>
                     <div className="profile-info">
                         <h1>{user?.username}</h1>
-                        <div className="btn-row">
-                            {editing ? (
-                                <>
-                                    <button type="button" onClick={saveBio} disabled={busy}>Save Profile</button>
-                                    <button type="button" onClick={() => setEditing(false)} disabled={busy}>Cancel</button>
-                                </>
-                            ) : (
-                                <button type="button" onClick={startEdit} disabled={!profileReady || busy}>Edit Profile</button>
+                        <div className="profile-avatar-actions">
+                            <label>
+                                Upload Profile Image
+                                <input type="file" accept="image/jpeg,image/png,image/webp"
+                                    onChange={uploadAvatar} disabled={!profileReady || busy} />
+                            </label>
+                            {profile.avatarDataUrl && (
+                                <button type="button" onClick={removeAvatar} disabled={busy}>Remove Image</button>
                             )}
                         </div>
                     </div>
                 </div>
-                <div className="profile-avatar-actions">
-                    <label>
-                        Upload Profile Image
-                        <input type="file" accept="image/jpeg,image/png,image/webp"
-                            onChange={uploadAvatar} disabled={!profileReady || busy} />
-                    </label>
-                    {profile.avatarDataUrl && (
-                        <button type="button" onClick={removeAvatar} disabled={busy}>Remove Image</button>
+                {profileError && <p className="error" role="alert">{profileError}</p>}
+                <div className="btn-row profile-bio-actions">
+                    {editing ? (
+                        <>
+                            <button type="button" onClick={saveBio} disabled={busy}>Save Profile</button>
+                            <button type="button" onClick={() => setEditing(false)} disabled={busy}>Cancel</button>
+                        </>
+                    ) : (
+                        <button type="button" onClick={startEdit} disabled={!profileReady || busy}>Edit Bio</button>
                     )}
                 </div>
-                {profileError && <p className="error" role="alert">{profileError}</p>}
                 <div className="bio-box">
                     {editing ? (
                         <>

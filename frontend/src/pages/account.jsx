@@ -2,6 +2,7 @@ import {useState} from "react";
 import {Link} from "react-router-dom";
 import {useAuth} from "../context/AuthContext.jsx";
 import {accountApi} from "../api/client";
+import {useNavigate} from "react-router-dom";
 import "./account-settings.css";
 
 // Remove the legacy, per-user bio saved by the old profile page.
@@ -27,6 +28,7 @@ export default function AccountPage() {
     const [dangerError, setDangerError] = useState("");
     const [success, setSuccess] = useState("");
     const profilePath = `/profile/${encodeURIComponent(user?.username ?? "")}`;
+    const navigate = useNavigate();
 
     async function saveUsername(event) {
         event.preventDefault();
@@ -110,7 +112,9 @@ export default function AccountPage() {
 
     return (
         <main className="account-settings">
-            <Link to={profilePath}>← Back to Profile</Link>
+            <button type="button" onClick={() => navigate(profilePath)}>
+                ← Back to Profile
+            </button>
             <h1>Account Details</h1>
             <section className="account-settings-panel">
                 <h2>Email</h2>
@@ -150,7 +154,7 @@ export default function AccountPage() {
                 <p>To be implemented.</p>
             </section>
             <section className="account-settings-panel account-danger">
-                <h2>Danger Zone</h2>
+                <h2>Manage Your Data</h2>
                 <label htmlFor="account-password">Confirm your current password</label>
                 <input id="account-password" type="password" autoComplete="current-password"
                     value={password} onChange={(event) => setPassword(event.target.value)} disabled={busy} />

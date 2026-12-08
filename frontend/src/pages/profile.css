@@ -405,3 +405,29 @@
         font-size: 1.05rem;
     }
 }
+
+/* Keep image controls beside the avatar and bio controls close to the bio. */
+.account-page .profile-info .profile-avatar-actions {
+    margin: 0;
+}
+
+.account-page .profile-info .profile-avatar-actions label {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.account-page .profile-info .profile-avatar-actions input {
+    width: 100%;
+}
+
+.account-page .profile-bio-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-self: flex-start;
+    gap: 8px;
+    margin-top: 16px;
+}
+
+.account-page .profile-bio-actions + .bio-box {
+    margin-top: 0px;
+}
