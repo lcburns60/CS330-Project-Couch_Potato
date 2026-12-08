@@ -6,6 +6,7 @@
  */
 
 import express from "express";
+import {AccountError, withAccountTransaction} from "../services/accountTransaction.js";
 import pool from "../config/database.js";
 import authMiddleware from "../middleware/authMiddleware.js";
 
@@ -69,13 +70,13 @@ router.post("/recent", async (req, res) => {
 
         // Serialize history updates for this user.
         const [users] = await connection.execute(
-            `SELECT id FROM users
+            `SELECT id, session_version FROM users
              WHERE id = ?
              FOR UPDATE`,
             [req.user.id]
         );
 
-        if (users.length === 0) {
+        if (users.length === 0 || Number(users[0].session_version) !== Number(req.user.session_version)) {
             await connection.rollback();
             return res.status(401).json({
                 error: "User not found"
@@ -231,16 +232,17 @@ router.put("/lists/:listType/:mediaType/:mediaId", async (req, res) => {
     }
 
     try {
-        await pool.execute(
+        await withAccountTransaction(req.user, (db) => db.execute(
             `INSERT INTO user_media
                 (user_id, media_type, media_id, list_type)
              VALUES (?, ?, ?, ?)
              ON DUPLICATE KEY UPDATE updated_at = updated_at`,
             [req.user.id, mediaType, Number(mediaId), listType]
-        );
+        ));
 
         res.json({saved: true});
     } catch (error) {
+        if (error instanceof AccountError) return res.status(error.status).json({error: error.message});
         console.error("Error adding title to list:", error);
         res.status(500).json({
             error: "Failed to add title"

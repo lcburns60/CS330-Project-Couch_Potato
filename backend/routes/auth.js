@@ -13,17 +13,15 @@ import bcrypt from "bcryptjs";
  */
 import express from "express";
 import rateLimit from "express-rate-limit";
-import jwt from "jsonwebtoken";
+import {publicUser, setSession} from "../services/session.js";
 
 import {authCookieOptions} from "../config/cookies.js";
 import pool from "../config/database.js";
-import config from "../config/env.js";
 import authMiddleware from "../middleware/authMiddleware.js";
 
 const router = express.Router();
 
 const MIN_PASSWORD_LENGTH = 8;
-const SESSION_MS = 60 * 60 * 1000; // 1 hour, used for both the JWT and the cookie
 
 // Slow down password guessing: at most 20 login/register attempts per IP per 15 minutes
 const authLimiter = rateLimit({
@@ -82,6 +80,10 @@ router.post("/register", authLimiter, async (req, res) => {
         });
     }
 
+    if (Buffer.byteLength(password, "utf8") > 72) {
+        return res.status(400).json({error: "Password must be at most 72 UTF-8 bytes"});
+    }
+
     try {
         // Hash with a work factor of 10 (each +1 doubles the time to compute)
         const passwordHash = await bcrypt.hash(password, 10);
@@ -133,7 +135,7 @@ router.post("/login", authLimiter, async (req, res) => {
 
     try {
         const [rows] = await pool.execute(
-            "SELECT id, username, password_hash FROM users WHERE username = ?",
+            "SELECT id, username, password_hash, session_version FROM users WHERE username = ?",
             [username]
         );
         const user = rows[0];
@@ -144,14 +146,7 @@ router.post("/login", authLimiter, async (req, res) => {
             return res.status(401).json({error: "Invalid credentials"});
         }
 
-        // Keep the JWT payload minimal: it is signed, not encrypted
-        const token = jwt.sign({id: user.id, username: user.username}, config.jwtSecret, {
-            expiresIn: SESSION_MS / 1000
-        });
-
-        // httpOnly: page JavaScript can't read the cookie (limits damage from XSS).
-        // See config/cookies.js for SameSite/Secure in development vs production.
-        res.cookie("token", token, {...authCookieOptions(), maxAge: SESSION_MS});
+        setSession(res, user);
 
         // The token travels only in the cookie, never in the response body
         res.json({message: "Login successful"});
@@ -168,7 +163,8 @@ router.post("/login", authLimiter, async (req, res) => {
  * @returns 200 { ok: true, user: { id, username } }, or 401 from authMiddleware
  */
 router.get("/test", authMiddleware, (req, res) => {
-    res.json({ok: true, user: {id: req.user.id, username: req.user.username}});
+    res.set("Cache-Control", "no-store");
+    res.json({ok: true, user: publicUser(req.user)});
 });
 
 /**

@@ -9,6 +9,7 @@
  */
 import express from "express";
 
+import {AccountError, withAccountTransaction} from "../services/accountTransaction.js";
 import pool from "../config/database.js";
 import authMiddleware from "../middleware/authMiddleware.js";
 
@@ -91,7 +92,7 @@ router.post("/", authMiddleware, async (req, res) => {
     }
 
     try {
-        const [result] = await pool.execute(
+        const [result] = await withAccountTransaction(req.user, (db) => db.execute(
             `INSERT INTO reviews (user_id, media_type, media_id, media_title, title, rating, body)
         VALUES (?, ?, ?, ?, ?, ?, ?)`,
             [
@@ -103,9 +104,10 @@ router.post("/", authMiddleware, async (req, res) => {
                 ratingNum,
                 text.trim()
             ]
-        );
+        ));
         res.status(201).json({id: result.insertId, message: "Review posted"});
     } catch (error) {
+        if (error instanceof AccountError) return res.status(error.status).json({error: error.message});
         console.error("Error posting review:", error);
         res.status(500).json({error: "Failed to post review"});
     }

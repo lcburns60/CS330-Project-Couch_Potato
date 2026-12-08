@@ -10,6 +10,7 @@ import cors from "cors";
 import express from "express";
 
 import config from "./config/env.js";
+import accountRoutes from "./routes/account.js";
 import authRoutes from "./routes/auth.js";
 import reviewsRoutes from "./routes/reviews.js";
 import {titlePricesRouter} from "./routes/titlePrices.js";
@@ -52,6 +53,7 @@ app.get("/health", (_req, res) => {
 });
 
 app.use("/auth", authRoutes);
+app.use("/account", accountRoutes);
 app.use("/reviews", reviewsRoutes);
 app.use("/api/title-prices", titlePricesRouter);
 app.use("/api/tmdb", tmdbRoutes);
@@ -64,6 +66,7 @@ app.use((req, res) => {
 
 // Error handler: Express sends errors here (it is recognized by its 4 arguments)
 app.use((err, _req, res, _next) => {
+    if (err.type === "entity.too.large") return res.status(413).json({error: "Request body is too large"});
     if (err.type === "entity.parse.failed") {
         return res.status(400).json({error: "Request body is not valid JSON"});
     }

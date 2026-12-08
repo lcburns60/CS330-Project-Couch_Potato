@@ -22,6 +22,7 @@
         "express-rate-limit": "^8.7.0",
         "jsonwebtoken": "^9.0.3",
         "mysql2": "^3.24.5",
+        "sharp": "^0.35.6",
         "tldts": "^7.5.5"
     },
     "devDependencies": {

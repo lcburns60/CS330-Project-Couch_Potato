@@ -1,0 +1,44 @@
+/* Scoped styles to avoid changing the existing profile and library layouts. */
+.account-settings {
+    max-width: 720px;
+    margin: 2rem auto;
+    padding: 0 1rem 2rem;
+}
+.account-settings-panel {
+    border: 1px solid currentColor;
+    border-radius: 10px;
+    padding: 1.25rem;
+    margin: 1.25rem 0;
+}
+.account-settings-panel form {
+    display: grid;
+    gap: .65rem;
+    justify-items: start;
+}
+.account-settings-panel label { display: block; }
+.account-settings-panel input {
+    box-sizing: border-box;
+    width: min(100%, 360px);
+    padding: .6rem;
+    font: inherit;
+    border: 1px solid currentColor;
+    border-radius: 5px;
+}
+.account-settings-panel button, .profile-avatar-actions button {
+    padding: .55rem .9rem;
+    font: inherit;
+    cursor: pointer;
+    border-radius: 5px;
+}
+.account-settings-panel button:disabled, .profile-avatar-actions button:disabled { opacity: .6; cursor: not-allowed; }
+.account-danger { border-color: #b84b4b; }
+.account-danger button { background: #a52727; color: white; border: 1px solid #a52727; }
+.account-danger h3 { margin-top: 1.5rem; }
+.account-error { color: #d14b4b; }
+.profile-avatar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: .75rem 0; }
+.profile-avatar-actions input { display: block; max-width: 100%; margin-top: .25rem; }
+
+.account-email-value { overflow-wrap: anywhere; }
+.account-page .profile-bio-count { align-self: flex-end; margin: .4rem 0; }
+.account-page .bio-text { overflow-y: auto; }
+.account-page .profile-info .btn-row { display: flex; flex-wrap: wrap; gap: .5rem; }

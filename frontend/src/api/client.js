@@ -78,3 +78,27 @@ export const userMediaApi = {
             {method: "DELETE"}
         )
 };
+
+// All of these routes operate on the authenticated user, never a supplied user ID.
+export const accountApi = {
+    getProfile: (signal) => apiRequest("/account/profile", {signal}),
+    updateBio: (bio) => apiRequest("/account/profile", {
+        method: "PATCH", body: {bio}
+    }),
+    updateAvatar: (imageDataUrl) => apiRequest("/account/avatar", {
+        method: "PUT", body: {imageDataUrl}
+    }),
+    removeAvatar: () => apiRequest("/account/avatar", {method: "DELETE"}),
+    changeUsername: (username) => apiRequest("/account/username", {
+        method: "PATCH", body: {username}
+    }),
+    changePassword: (currentPassword, newPassword) => apiRequest("/account/password", {
+        method: "PATCH", body: {currentPassword, newPassword}
+    }),
+    clearData: (password) => apiRequest("/account/data", {
+        method: "DELETE", body: {password}
+    }),
+    deleteAccount: (password) => apiRequest("/account", {
+        method: "DELETE", body: {password}
+    })
+};

@@ -1,35 +1,64 @@
 import {useEffect, useState} from "react";
-import {Link, useNavigate} from "react-router-dom";
+import {useNavigate} from "react-router-dom";
 
 import Icon from "../components/Icon";
-import ReviewCard from "../components/ReviewCard";
 import {deleteReview as deleteReviewRequest, loadMyReviews} from "../utils/reviews";
 import {useAuth} from "../context/AuthContext.jsx";
 
+import {accountApi} from "../api/client";
 import "./profile.css";
+import "./account-settings.css";
 
-function loadProfile(user) {
-    const fallback = {
-        username: user?.username ?? "",
-        bio: ""
-    };
+const MAX_BIO_LENGTH = 500;
+const MAX_UPLOAD_SIZE = 5 * 1024 * 1024;
+const MAX_AVATAR_SIZE = 60 * 1024;
+const AVATAR_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const DEFAULT_AVATAR = "/img/bobbyhill.jpg";
 
-    if (!user?.id) return fallback;
-
-    try {
-        const saved = JSON.parse(
-            localStorage.getItem(`profile:${user.id}`)
-        );
-
-        return {
-            username: user.username,
-            bio: typeof saved?.bio === "string"
-                ? saved.bio
-                : ""
-        };
-    } catch {
-        return fallback;
+// Decode locally, scale to fit, and re-encode to JPEG before sending to the API.
+async function prepareAvatar(file) {
+    if (!AVATAR_TYPES.includes(file.type)) {
+        throw new Error("Choose a JPEG, PNG or WebP image.");
     }
+    if (file.size > MAX_UPLOAD_SIZE) {
+        throw new Error("Choose an image no larger than 5 MB.");
+    }
+    const url = URL.createObjectURL(file);
+    try {
+        const image = new Image();
+        image.src = url;
+        await image.decode();
+        if (!image.naturalWidth || !image.naturalHeight) {
+            throw new Error("This image could not be opened.");
+        }
+        const scale = Math.min(1, 256 / Math.max(image.naturalWidth, image.naturalHeight));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+        canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+        const context = canvas.getContext("2d");
+        if (!context) throw new Error("Image processing is unavailable.");
+        context.fillStyle = "#ffffff";
+        context.fillRect(0, 0, canvas.width, canvas.height);
+        context.drawImage(image, 0, 0, canvas.width, canvas.height);
+        for (const quality of [0.85, 0.7, 0.55, 0.4]) {
+            const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", quality));
+            if (!blob || blob.type !== "image/jpeg" || blob.size > MAX_AVATAR_SIZE) continue;
+            return await new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = () => reject(new Error("Could not read the image."));
+                reader.readAsDataURL(blob);
+            });
+        }
+        throw new Error("Could not compress the image enough. Try another image.");
+    } finally {
+        URL.revokeObjectURL(url);
+    }
+}
+
+function avatarSource(value) {
+    return typeof value === "string" && /^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(value)
+        ? value : DEFAULT_AVATAR;
 }
 
 export default function ProfilePage() {
@@ -40,17 +69,36 @@ export default function ProfilePage() {
         ? `/profile/${encodeURIComponent(user.username)}/library`
         : "/login";
 
-    const [profile, setProfile] = useState(
-        () => loadProfile(user)
-    );
-
+    const [profile, setProfile] = useState({bio: "", avatarDataUrl: null});
+    const [bioDraft, setBioDraft] = useState("");
     const [editing, setEditing] = useState(false);
+    const [profileLoading, setProfileLoading] = useState(true);
+    const [profileReady, setProfileReady] = useState(false);
+    const [profileError, setProfileError] = useState("");
+    const [busy, setBusy] = useState(false);
 
     useEffect(() => {
-        setProfile(loadProfile(user));
+        const controller = new AbortController();
+        setProfileLoading(true);
+        setProfileReady(false);
+        setProfileError("");
+        setProfile({bio: "", avatarDataUrl: null});
         setEditing(false);
-    }, [user?.id, user?.username]);
-    
+        accountApi.getProfile(controller.signal)
+            .then((data) => {
+                if (controller.signal.aborted) return;
+                setProfile(data);
+                setProfileReady(true);
+            })
+            .catch((err) => {
+                if (!controller.signal.aborted) setProfileError(err.message);
+            })
+            .finally(() => {
+                if (!controller.signal.aborted) setProfileLoading(false);
+            });
+        return () => controller.abort();
+    }, [user?.id]);
+
     // Reviews can now be updated and deleted
     // Reviews come from the API (newest first)
     const [reviews, setReviews] = useState([]);
@@ -58,13 +106,15 @@ export default function ProfilePage() {
 
     useEffect(() => {
         let cancelled = false;
+        setReviews([]);
+        setReviewsError("");
         loadMyReviews()
             .then((data) => !cancelled && setReviews(data))
             .catch((err) => !cancelled && setReviewsError(err.message));
         return () => {
             cancelled = true;
         };
-    }, []);
+    }, [user?.id]);
 
     // Controls whether all reviews are displayed
     const [showAllReviews, setShowAllReviews] = useState(false);
@@ -72,15 +122,54 @@ export default function ProfilePage() {
     // Show four reviews unless See All is selected
     const visibleReviews = showAllReviews ? reviews : reviews.slice(0, 4);
 
-    // Save profile changes
-    function toggleEdit() {
-        if (editing) {
-            localStorage.setItem(
-                `profile:${user.id}`,
-                JSON.stringify(profile)
-            );
+    function startEdit() {
+        setBioDraft(profile.bio || "");
+        setProfileError("");
+        setEditing(true);
+    }
+
+    async function saveBio() {
+        setBusy(true);
+        setProfileError("");
+        try {
+            const data = await accountApi.updateBio(bioDraft);
+            setProfile(data);
+            setEditing(false);
+        } catch (err) {
+            setProfileError(err.message);
+        } finally {
+            setBusy(false);
         }
-        setEditing(!editing);
+    }
+
+    async function uploadAvatar(event) {
+        const file = event.target.files?.[0];
+        event.target.value = "";
+        if (!file) return;
+        setBusy(true);
+        setProfileError("");
+        try {
+            const imageDataUrl = await prepareAvatar(file);
+            const data = await accountApi.updateAvatar(imageDataUrl);
+            setProfile(data);
+        } catch (err) {
+            setProfileError(err.message);
+        } finally {
+            setBusy(false);
+        }
+    }
+
+    async function removeAvatar() {
+        setBusy(true);
+        setProfileError("");
+        try {
+            await accountApi.removeAvatar();
+            setProfile((current) => ({...current, avatarDataUrl: null}));
+        } catch (err) {
+            setProfileError(err.message);
+        } finally {
+            setBusy(false);
+        }
     }
 
     // Delete review after confirmation
@@ -100,47 +189,46 @@ export default function ProfilePage() {
             <section className="profile">
                 <div className="profile-top">
                     <div className="avatar">
-                        <img src="/img/bobbyhill.jpg" alt="" />
+                        <img src={avatarSource(profile.avatarDataUrl)} alt="Profile avatar" />
                     </div>
                     <div className="profile-info">
-                        {editing ? (
-                            <input
-                                className="name-input"
-                                value={profile.username}
-                                onChange={(e) =>
-                                    setProfile({
-                                        ...profile,
-                                        username: e.target.value
-                                    })
-                                }
-                            />
-                        ) : (
-                            <h1>{profile.username}</h1>
-                        )}
+                        <h1>{user?.username}</h1>
                         <div className="btn-row">
-                            <button type="button" onClick={toggleEdit}>
-                                {editing ? "Save Profile" : "Edit Profile"}
-                            </button>
+                            {editing ? (
+                                <>
+                                    <button type="button" onClick={saveBio} disabled={busy}>Save Profile</button>
+                                    <button type="button" onClick={() => setEditing(false)} disabled={busy}>Cancel</button>
+                                </>
+                            ) : (
+                                <button type="button" onClick={startEdit} disabled={!profileReady || busy}>Edit Profile</button>
+                            )}
                         </div>
                     </div>
                 </div>
-
-                {/* PROFILE BIO */}
-                <div className="bio-box">
-                    {editing ? (
-                        <textarea
-                            value={profile.bio}
-                            onChange={(e) =>
-                                setProfile({
-                                    ...profile,
-                                    bio: e.target.value
-                                })
-                            }
-                        />
-                    ) : (
-                        <div className="bio-text">{profile.bio}</div>
+                <div className="profile-avatar-actions">
+                    <label>
+                        Upload Profile Image
+                        <input type="file" accept="image/jpeg,image/png,image/webp"
+                            onChange={uploadAvatar} disabled={!profileReady || busy} />
+                    </label>
+                    {profile.avatarDataUrl && (
+                        <button type="button" onClick={removeAvatar} disabled={busy}>Remove Image</button>
                     )}
                 </div>
+                {profileError && <p className="error" role="alert">{profileError}</p>}
+                <div className="bio-box">
+                    {editing ? (
+                        <>
+                            <textarea aria-label="Bio" value={bioDraft} maxLength={MAX_BIO_LENGTH}
+                                onChange={(e) => setBioDraft(e.target.value)} disabled={busy} />
+
+                        </>
+                    ) : (
+                        <div className="bio-text">{profileLoading ? "Loading profile..." : profileReady ? (profile.bio || "No bio yet.") : "Profile unavailable."}</div>
+                    )}
+                </div>
+
+                {editing && <small className="profile-bio-count">{bioDraft.length}/{MAX_BIO_LENGTH}</small>}
 
                 {/* SEARCH PERSONAL LIBRARY */}
                 <button
@@ -156,7 +244,7 @@ export default function ProfilePage() {
                         ?
                     </span>
 
-                    <button type="button">Account Details</button>
+                    <button type="button" onClick={() => navigate("/account")}>Account Details</button>
                 </div>
             </section>
 
@@ -168,7 +256,7 @@ export default function ProfilePage() {
                 {/* scrollable review list!*/}
                 <div className="scroll-body">
                     {reviewsError && <p className="error">{reviewsError}</p>}
-                    {visibleReviews.map((r, i) => {
+                    {visibleReviews.map((r) => {
                         // Find original position in saved reviews
                         return (
                             <div className="review-card" key={r.id}>

@@ -1,6 +1,6 @@
 import {createContext, useContext, useEffect, useMemo, useState} from "react";
 
-import {authApi} from "../api/client";
+import {accountApi, authApi} from "../api/client";
 
 const AuthContext = createContext(null);
 
@@ -25,6 +25,15 @@ export function AuthProvider({children}) {
                 await authApi.login(credentials);
                 const data = await authApi.session();
                 setUser(data.user || null);
+            },
+            async changeUsername(username) {
+                const data = await accountApi.changeUsername(username);
+                setUser(data.user);
+                return data.user;
+            },
+            async deleteAccount(password) {
+                await accountApi.deleteAccount(password);
+                setUser(null);
             },
             async logout() {
                 try {
