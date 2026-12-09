@@ -1,5 +1,5 @@
 import {useState} from "react";
-import {Link, useNavigate} from "react-router-dom";
+import {useNavigate} from "react-router-dom";
 
 import {ApiError, authApi} from "../api/client";
 import {FormField} from "../components/FormField";
@@ -11,14 +11,28 @@ export default function SignUpPage() {
     const [error, setError] = useState("");
     const navigate = useNavigate();
     const update = (key) => (event) => setForm({...form, [key]: event.target.value});
+    const [submitting, setSubmitting] = useState(false);
     async function submit(event) {
         event.preventDefault();
+
+        // Prevent another submission while registration is in progress.
+        if (submitting) return;
+
         setError("");
+        setSubmitting(true);
+
         try {
             await authApi.register(form);
             navigate("/login", {replace: true});
         } catch (reason) {
-            setError(reason instanceof ApiError ? reason.message : "Unable to register.");
+            setError(
+                reason instanceof ApiError
+                    ? reason.message
+                    : "Unable to register."
+            );
+        } finally {
+            // Re-enable submission whether registration succeeds or fails.
+            setSubmitting(false);
         }
     }
     return (
@@ -58,7 +72,9 @@ export default function SignUpPage() {
                             {error}
                         </p>
                     )}
-                    <button type="submit">Create account</button>
+                    <button type="submit" disabled={submitting}>
+                            {submitting ? "Signing up..." : "Sign up"}
+                    </button>
                     <button type="button" onClick={() => navigate("/login")}>
                         Already have an account?
                     </button>
