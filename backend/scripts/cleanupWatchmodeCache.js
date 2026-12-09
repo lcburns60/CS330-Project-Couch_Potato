@@ -2,8 +2,7 @@
  * Safely deletes cached source data older than 29 days (not 30+).
  * This does not call Watchmode or affect SG/TMDB tables.
  */
-import {pool} from "../db/pool.js";
-
+import pool from "../config/database.js";
 try {
     for (const table of ["wm_sub_prices", "wm_rent_prices", "wm_buy_prices"]) {
         const [result] = await pool.query(

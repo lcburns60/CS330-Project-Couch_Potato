@@ -1,4 +1,4 @@
-import {pool} from "../db/pool.js";
+import pool from "../config/database.js";
 import {getTitlePrices} from "../services/titlePrices.js";
 
 const tmdbId = Number(process.argv[2] ?? 550);
