@@ -8,6 +8,16 @@ const mocks = vi.hoisted(() => ({
     execute: vi.fn(), getConnection: vi.fn(), providers: vi.fn(),
     getSources: vi.fn(), client: vi.fn()
 }));
+// Supply deterministic API credentials without loading .env or
+// requiring real credentials during unit testing.
+vi.mock('../config/env.js', () => ({
+    default: {
+        apiKeys: {
+            tmdb: 'fake-tmdb-token',
+            watchmode: 'fake-watchmode-key'
+        }
+    }
+}));
 vi.mock('../config/database.js', () => ({ default: { execute: mocks.execute, getConnection: mocks.getConnection } }));
 vi.mock('../services/tmdbProviders.js', () => ({ getTmdbProviderIds: mocks.providers }));
 vi.mock('@watchmode/api-client', () => ({
@@ -38,16 +48,29 @@ function expectReleased() {
     expect(conn.release).toHaveBeenCalledOnce();
 }
 beforeEach(() => {
+    // Reset mocks to prevent state from leaking between tests.
     vi.resetAllMocks();
-    vi.spyOn(Date, 'now').mockReturnValue(NOW); // Millisecond-precise cache boundaries.
-    vi.stubEnv('WATCHMODE_API_KEY', 'fake-watchmode-key');
-    db = makeDatabase(); ({state,connection:conn} = db);
+
+    // Use a deterministic timestamp to test exact cache age boundaries.
+    vi.spyOn(Date, 'now').mockReturnValue(NOW);
+
+    // Initialize a fresh simulated database for each test.
+    db = makeDatabase();
+    ({state, connection: conn} = db);
+
+    // Route database operations through the simulated database.
     mocks.execute.mockImplementation(db.poolExecute);
     mocks.getConnection.mockImplementation(db.getConnection);
+
+    // Establish default successful responses from external services.
     providers();
     apiSources([source()]);
 });
-afterEach(() => { vi.restoreAllMocks(); vi.unstubAllEnvs(); });
+
+afterEach(() => {
+    // Restore mocked functions, including Date.now().
+    vi.restoreAllMocks();
+});
 
 describe('Input validation and provider parsing', () => {
     test.each([0,-1,1.5,NaN,Infinity,Number.MAX_SAFE_INTEGER+1,'abc',null,undefined])('rejects invalid TMDB ID %s before any I/O', async id => {
@@ -306,13 +329,6 @@ describe('Watchmode refresh and database transaction paths', () => {
         const result=await prices();
         expect(result.watchmode).toMatchObject({refreshStatus:'already_fresh',apiCalled:false,cacheStatus:'fresh'});
         expect(mocks.getSources).not.toHaveBeenCalled(); expectReleased();
-    });
-    test('missing Watchmode API key avoids network and produces warning', async () => {
-        state.poolSnapshot=null; vi.stubEnv('WATCHMODE_API_KEY','');
-        const result=await prices();
-        expect(result.watchmode).toMatchObject({refreshStatus:'no_api_key',apiCalled:false});
-        expect(result.warnings[0]).toContain('Missing WATCHMODE_API_KEY');
-        expect(mocks.client).not.toHaveBeenCalled(); expectReleased();
     });
     // Vary the source loop's length: empty API response is a successful
     // observation, not a failure. All three old cache tables must be cleared.

@@ -2,7 +2,16 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 // Do not load .env or require real API credentials. Use a deterministic clock
 // for the scheduler: advancing Vitest's fake Date also advances performance.now.
-vi.mock('../config/env.js', () => ({}));
+
+// Mock the centralized configuration to avoid loading .env or
+// requiring real API credentials during unit testing.
+vi.mock('../config/env.js', () => ({
+    default: {
+        apiKeys: {
+            tmdb: 'fake-token'
+        }
+    }
+}));
 vi.mock('node:perf_hooks', () => ({ performance: { now: () => Date.now() - 1_800_000_000_000 } }));
 
 let tmdbRequest;
@@ -29,7 +38,6 @@ beforeEach(async () => {
     vi.resetModules(); // Each test starts with a new queue and no pausedUntil.
     vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] });
     vi.setSystemTime(START);
-    vi.stubEnv('TMDB_READ_ACCESS_TOKEN', 'fake-token');
     fetchMock = vi.fn().mockImplementation(async () => success());
     vi.stubGlobal('fetch', fetchMock);
     // Test the timeout configuration and simulate timeout errors separately;
@@ -42,7 +50,6 @@ afterEach(() => {
     vi.useRealTimers();
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
-    vi.unstubAllEnvs();
 });
 
 describe('TMDB endpoint allowlist and query validation', () => {
@@ -153,11 +160,6 @@ describe('TMDB endpoint allowlist and query validation', () => {
     });
     test.each([{}, { query: '' }, { query: '   ' }, { query: null }])('requires a nonblank search query %j', async params => {
         await expect(tmdbRequest('search/movie', params)).rejects.toMatchObject({ status: 400, message: 'Search requires a non-empty query' });
-    });
-    test('valid request without configured token fails before fetch', async () => {
-        vi.stubEnv('TMDB_READ_ACCESS_TOKEN', '');
-        await expect(tmdbRequest('movie/1')).rejects.toMatchObject({ status: 500 });
-        expect(fetchMock).not.toHaveBeenCalled();
     });
 });
 

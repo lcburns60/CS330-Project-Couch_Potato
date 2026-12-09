@@ -1,7 +1,8 @@
 import { beforeEach, afterEach, test, expect, vi } from 'vitest';
 
 const env = { NODE_ENV: 'test', PORT: '5175', FRONTEND_URL: 'http://localhost:5173', BACKEND_URL: 'http://localhost:5175',
-    JWT_SECRET: 'test-only', DB_HOST: 'localhost', DB_USER: 'test', DB_PASSWORD: 'test', DB_NAME: 'test', DB_PORT: '3306' };
+    JWT_SECRET: 'test-only', DB_HOST: 'localhost', DB_USER: 'test', DB_PASSWORD: 'test', DB_NAME: 'test', DB_PORT: '3306',
+    TMDB_READ_ACCESS_TOKEN: 'test', WATCHMODE_API_KEY: 'test'};
 beforeEach(() => {
     vi.resetModules();
     for (const [key, value] of Object.entries(env)) vi.stubEnv(key, value);

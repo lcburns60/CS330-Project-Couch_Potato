@@ -10,7 +10,8 @@ vi.mock('../../config/database.js', () => ({
 Object.assign(process.env, {
     NODE_ENV: 'test', PORT: '5175', FRONTEND_URL: 'http://localhost:5173',
     BACKEND_URL: 'http://localhost:5175', JWT_SECRET: 'unit-test-only-secret',
-    DB_HOST: '127.0.0.1', DB_USER: 'test', DB_PASSWORD: 'test', DB_NAME: 'test', DB_PORT: '3306'
+    DB_HOST: '127.0.0.1', DB_USER: 'test', DB_PASSWORD: 'test', DB_NAME: 'test', DB_PORT: '3306',
+    TMDB_READ_ACCESS_TOKEN: "fake-tmdb-token",WATCHMODE_API_KEY: "fake-watchmode-key",
 });
 export const { default: pool } = await import('../../config/database.js');
 export const { default: app } = await import('../../app.js');
