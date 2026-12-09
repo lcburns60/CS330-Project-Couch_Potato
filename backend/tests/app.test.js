@@ -1,6 +1,8 @@
-import {test} from "vitest";
+import {test, vi} from "vitest";
 import assert from "node:assert/strict";
 import request from "supertest";
+
+vi.mock("../config/database.js", () => ({ default: { execute: vi.fn(), getConnection: vi.fn() } }));
 
 // Dummy environment variables for testing.
 // No real credentials or database connections are needed.

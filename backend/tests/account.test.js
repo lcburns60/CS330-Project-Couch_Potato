@@ -4,6 +4,11 @@ import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
 import sharp from "sharp";
 
+// Mock the database module itself rather than constructing a real pool.
+vi.mock("../config/database.js", () => ({
+    default: {execute: vi.fn(), getConnection: vi.fn()}
+}));
+
 Object.assign(process.env, {
     NODE_ENV: "test", PORT: "5175", FRONTEND_URL: "http://localhost:5173",
     BACKEND_URL: "http://localhost:5175", JWT_SECRET: "dummy-test-secret-not-for-production",
@@ -17,11 +22,11 @@ const user = {id: 7, username: "tester", email: "test@example.com", session_vers
 const cookie = `token=${jwt.sign({id: 7, sv: 0}, process.env.JWT_SECRET, {expiresIn: 3600})}`;
 let conn;
 beforeEach(() => {
-    vi.restoreAllMocks();
-    vi.spyOn(pool, "execute").mockResolvedValue([[user]]);
+    vi.resetAllMocks();
+    pool.execute.mockResolvedValue([[user]]);
     conn = {beginTransaction: vi.fn(), commit: vi.fn(), rollback: vi.fn().mockResolvedValue(undefined), release: vi.fn(),
         execute: vi.fn().mockImplementation(async (sql) => sql.includes("FOR UPDATE") ? [[user]] : [{affectedRows: 1}])};
-    vi.spyOn(pool, "getConnection").mockResolvedValue(conn);
+    pool.getConnection.mockResolvedValue(conn);
 });
 
 test("requires authentication", async () => {
