@@ -59,7 +59,7 @@ export default function SignUpPage() {
                         </p>
                     )}
                     <button type="submit">Create account</button>
-                    <button type="btn" onClick={() => navigate("/login")}>
+                    <button type="button" onClick={() => navigate("/login")}>
                         Already have an account?
                     </button>
                 </form>

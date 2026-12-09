@@ -74,7 +74,7 @@ export default function LoginPage({setAuthenticated}) {
                             {submitting ? "Logging in..." : "Login"}
                         </button>
                     </p>
-                    <button type="btn" onClick={() => navigate("/signup")}>
+                    <button type="button" onClick={() => navigate("/signup")}>
                         Don't have an account?
                     </button>
                 </form>
