@@ -16,7 +16,9 @@ Object.assign(process.env, {
     DB_USER: "test",
     DB_PASSWORD: "test",
     DB_NAME: "test",
-    DB_PORT: "3306"
+    DB_PORT: "3306",
+    TMDB_READ_ACCESS_TOKEN: 'fake-tmdb-token',
+    WATCHMODE_API_KEY: 'fake-watchmode-key',
 });
 
 // Import app after setting the environment variables.
