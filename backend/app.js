@@ -1,12 +1,14 @@
-import cookieParser from "cookie-parser";
-import cors from "cors";
 /**
  * app.js
  *
  * Builds the Express app: middleware first, then routes, then the 404 and
- * error handlers. It does NOT start listening. server.js does that, and the
- * tests import this app directly so they can send requests without a server.
+ * error handlers. It does NOT start listening. server.js does that.
+ * This allows the app to be imported by tests without starting a server.
  */
+
+import cookieParser from "cookie-parser";
+import cors from "cors";
+
 import express from "express";
 
 import config from "./config/env.js";
