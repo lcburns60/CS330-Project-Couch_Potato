@@ -1,3 +1,8 @@
+/*
+ * A simple SVG logo for the Couch Potato application.
+ * @param {Object} props React props.
+ */    
+
 export default function CouchPotatoLogo({className}) {
     return (
         <svg
