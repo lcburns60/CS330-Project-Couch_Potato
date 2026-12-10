@@ -68,8 +68,8 @@ async function prepareAvatar(file) {
 function avatarSource(value) {
 // Check that the value matches the format of a Base64-encoded JPEG data URL.
 return typeof value === "string" && /^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(value)
-    return typeof value === "string" && /^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(value)
-        ? value : DEFAULT_AVATAR;
+        ? value 
+        : DEFAULT_AVATAR;
 }
 
 // Load and render the current user's profile and reviews.
