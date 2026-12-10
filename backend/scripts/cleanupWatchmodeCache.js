@@ -1,7 +1,20 @@
-/** Daily housekeeping for free-plan Watchmode cache retention.
- * Safely deletes cached source data older than 29 days (not 30+).
- * This does not call Watchmode or affect SG/TMDB tables.
+/**
+ * @file Removes expired Watchmode cache records as part of daily housekeeping.
+ *
+ * Deletes subscription, rental, and purchase price records whose fetch time is
+ * older than 29 days (UTC). Also deletes title-fetch tracking records based on
+ * the last successful fetch, or the last attempt if no successful fetch exists.
+ * The 29-day cutoff is intended to stay within free-plan cache retention limits.
+ *
+ * Uses the configured backend database pool; does not call the Watchmode API
+ * or modify SubscriptionGauge or TMDB tables. Deletions run sequentially, not
+ * as a single transaction. Logs affected row counts, sets a nonzero exit code
+ * on failure, and closes the pool before exiting.
+ *
+ * @example
+ * node scripts/cleanupWatchmodeCache.js
  */
+
 import pool from "../config/database.js";
 try {
     for (const table of ["wm_sub_prices", "wm_rent_prices", "wm_buy_prices"]) {
