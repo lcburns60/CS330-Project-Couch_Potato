@@ -320,10 +320,27 @@ Special thanks to the following projects and data providers:
 - [Akash's README guide](https://meakaakka.medium.com/a-beginners-guide-to-writing-a-kickass-readme-7ac01da88ab3) and [GitHub's Markdown documentation](https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax) for the organization and formatting of this README.
 
 This product uses the TMDB API but is not endorsed or certified by TMDB.
+Llms were used in the creation of this project.
 
 ## License
 
 This project is licensed under the MIT License.
 See the [LICENSE](LICENSE) file for details.
 
-Third-party data, artwork, and API access remain subject to their respective providers' terms. LLMs were used in the creation of this project. 
+### Third-Party Services and Content
+
+The MIT License does not extend to third-party APIs, data,
+images, trademarks, or other externally sourced content.
+
+Couch Potato relies on the following third-party services,
+which are subject to their respective terms of use:
+
+- [TMDB](https://developer.themoviedb.org/docs/faq)
+- [Watchmode](https://api.watchmode.com/tc)
+- [SubscriptionGauge](https://subscriptiongauge.com/)
+
+Couch Potato is currently intended for educational and
+non-commercial use. Anyone seeking to commercially deploy
+a modified or unmodified version of this application is
+responsible for obtaining the necessary third-party licenses
+and permissions.
