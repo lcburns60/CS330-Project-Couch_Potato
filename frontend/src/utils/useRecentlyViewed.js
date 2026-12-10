@@ -1,3 +1,19 @@
+/**
+ * useRecentlyViewed.js
+ *
+ * Provides a React hook for retrieving the authenticated user's recently
+ * viewed media and associated TMDB title details.
+ *
+ * Retrieves viewing history through the user media API and hydrates
+ * media records in batches of ten. Publishes completed batches
+ * progressively and skips individual title requests that fail.
+ *
+ * Cancels outstanding requests when the authenticated account changes
+ * or the consuming component unmounts. Prevents another account's
+ * viewing history from appearing during account transitions.
+ *
+ * Public hook: useRecentlyViewed.
+ */
 import { useEffect, useState } from 'react';
 import { userMediaApi } from '../api/client.js';
 import { tmdbRequest } from '../api/tmdbClient.js';
@@ -5,6 +21,12 @@ import { useAuth } from '../context/AuthContext.jsx';
 
 const BATCH_SIZE = 10;
 
+/**
+ * Retrieves and maintains recently viewed media for the current user.
+ *
+ * @returns {Object} Recently viewed media items, request error,
+ *     and authentication status.
+ */
 export default function useRecentlyViewed() {
     const { user } = useAuth();
     const userId = user?.id;
@@ -28,6 +50,13 @@ export default function useRecentlyViewed() {
         const controller = new AbortController();
         const { signal } = controller;
 
+        /**
+         * Retrieves viewing history and hydrates title details in batches.
+         * Updates history state progressively while skipping failed detail requests.
+         *
+         * @returns {Promise<void>} Resolves after processing the viewing history
+         *     or handling a retrieval failure.
+         */
         async function loadRecentlyViewed() {
             try {
                 const entries = await userMediaApi.getRecent(signal);

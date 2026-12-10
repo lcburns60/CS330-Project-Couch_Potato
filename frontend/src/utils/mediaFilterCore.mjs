@@ -484,7 +484,6 @@ async function filterDetails(items, f, request, signal) {
                     const index = next++;
                     const item = items[index];
                     const type = item.media_type;
-
                     // Use the smaller provider endpoint when only availability is needed.
                     if (!runtime && !keywords && !certification) {
                         const data = await request(
@@ -496,7 +495,6 @@ async function filterDetails(items, f, request, signal) {
                         if (matchesAvailability(data, f)) kept[index] = item;
                         continue;
                     }
-
                     // Combine all required detail resources into one request.
                     const extras = [
                         ...(keywords ? ['keywords'] : []),
@@ -513,10 +511,8 @@ async function filterDetails(items, f, request, signal) {
                         },
                         { signal }
                     );
-
                     // Reject a candidate as soon as one required criterion fails.
                     if (runtime && !matchesRuntime(data, type, f)) continue;
-
                     if (
                         keywords &&
                         !f.keywordIds.some(id =>
@@ -526,15 +522,12 @@ async function filterDetails(items, f, request, signal) {
                     ) {
                         continue;
                     }
-
                     if (certification && !matchesCertification(data, type, f.certificationValue)) {
                         continue;
                     }
-
                     if (availability && !matchesAvailability(data['watch/providers'], f)) {
                         continue;
                     }
-
                     kept[index] = item;
                 }
             } catch (error) {
