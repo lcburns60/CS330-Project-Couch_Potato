@@ -37,7 +37,7 @@ export const titlePricesRouter = Router();
  * HTTP request and response handling.
  *
  * Path parameters:
- * - mediaType: Media category ("movie" or "tv").
+ * - mediaType: Media category ("movie" or "show").
  * - tmdbId: Unique identifier assigned to the title by TMDB.
  *
  * Request body:
