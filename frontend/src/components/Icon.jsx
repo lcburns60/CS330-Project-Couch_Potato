@@ -1,3 +1,20 @@
+/**
+ * Icon.jsx
+ *
+ * Provides a centralized collection of reusable SVG icons for the
+ * application's navigation, search controls, and user interactions.
+ *
+ * IconSprite defines the SVG symbols, allowing individual Icon
+ * components to reference them without duplicating their definitions.
+ *
+ * Icons inherit the surrounding text color through currentColor and
+ * support optional titles for accessibility.
+ *
+ * Public components:
+ *   IconSprite - Defines the reusable SVG symbols.
+ *   Icon       - Renders an individual icon by name.
+ */
+
 const symbols = {
     home: <path d="M12 2 1 12h3v10h6v-6h4v6h6V12h3z" />,
     person: (
@@ -44,15 +61,6 @@ const symbols = {
             strokeLinejoin="round"
         />
     ),
-    reviews: (
-        <path
-            d="M12 2.5L14.9 8.4L21.5 9.4L16.75 14L17.85 20.6L12 17.5L6.15 20.6L7.25 14L2.5 9.4L9.1 8.4Z"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinejoin="round"
-        />
-    ),
     trash: (
         <>
             <polyline points="3 6 5 6 21 6" fill="none" stroke="currentColor"></polyline>
@@ -67,6 +75,16 @@ const symbols = {
     )
 };
 
+/**
+ * Defines the shared SVG symbols used by individual Icon components.
+ *
+ * Each symbol is assigned a unique ID derived from its name and uses
+ * a standardized 24-by-24 viewBox.
+ *
+ * Accepts no parameters.
+ *
+ * @returns {JSX.Element} An SVG containing the icon symbol definitions.
+ */
 export function IconSprite() {
     return (
         <svg aria-hidden="true" className="icon-sprite">
@@ -81,6 +99,16 @@ export function IconSprite() {
     );
 }
 
+
+/**
+ * Renders an individual SVG icon from the shared icon sprite.
+ *
+ * @param {Object} props 
+ * @param {string} props.name 
+ * @param {string} [props.title] - Accessible description of the icon.
+ * @param {string} [props.className="icon"] - CSS classes applied to the SVG.
+ * @returns {JSX.Element} The requested SVG icon.
+ */
 export default function Icon({name, title, className = "icon"}) {
     return (
         <svg
