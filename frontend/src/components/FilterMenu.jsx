@@ -1,3 +1,22 @@
+/**
+ * FilterMenu.jsx
+ *
+ * Provides the advanced discovery filter form used by the Home, Search,
+ * and Library pages through DiscoveryPanel. Maintains a local draft of the
+ * active filters so users can edit, reset, or cancel changes before applying
+ * them to the discovery controller.
+ *
+ * Retrieves genre, watch provider, language, certification, and keyword
+ * options through the media filtering API. Supports loading, retry, and
+ * request cancellation for asynchronous option requests.
+ *
+ * Validates draft filters against the current search query before passing
+ * them to the parent through onApply. Does not execute title discovery itself.
+ *
+ * Public component: FilterMenu.
+ * Internal components: CheckOptions and KeywordPicker.
+ */
+
 import { useEffect, useState } from 'react';
 import {
     getFilterOptions,
@@ -19,7 +38,17 @@ const OFFER_TYPES = [
 ];
 
 
-// Reusable checkbox selection group.
+/**
+ * Renders a controlled checkbox group for selecting multiple options.
+ *
+ * @param {Object} props - Checkbox group configuration.
+ * @param {string} props.legend - Heading displayed for the group.
+ * @param {Array<{id: (string|number), label: string}>} props.options - Available choices.
+ * @param {Array<string|number>} [props.values=[]] - Currently selected option IDs.
+ * @param {function(Array<string|number>): void} props.onChange - Receives the updated selection.
+ * @param {string} [props.className=''] - Optional fieldset CSS class.
+ * @returns {React.JSX.Element} Checkbox group reflecting the current selection.
+ */
 function CheckOptions({
     legend,
     options,
@@ -54,8 +83,16 @@ function CheckOptions({
 }
 
 
-// Keyword names remain in draft/session state;
-// only IDs go to TMDB discovery.
+/**
+ * Renders a searchable, paginated keyword selector with removal controls.
+ * Keyword names remain in draft/session state; only IDs go to TMDB discovery.
+ *
+ * @param {Object} props - Keyword picker configuration.
+ * @param {Array<{id: number, name: string}>} [props.values=[]] - Selected keywords.
+ * @param {function(Array<{id: number, name: string}>): void} props.onChange -
+ *     Receives the updated array of selected keyword records.
+ * @returns {React.JSX.Element} Keyword search and selection controls.
+ */
 function KeywordPicker({ values = [], onChange }) {
     const [text, setText] = useState('');
     const [request, setRequest] = useState(null);
@@ -108,7 +145,12 @@ function KeywordPicker({ values = [], onChange }) {
         return () => controller.abort();
     }, [request]);
 
-    // Begin a new keyword search.
+    /**
+     * Begins a new search using the current trimmed keyword input.
+     * Clears previous results and requests the first page if the input is nonempty.
+     *
+     * @returns {void}
+     */
     function lookup() {
         if (!text.trim()) return;
 
@@ -235,7 +277,18 @@ function KeywordPicker({ values = [], onChange }) {
 }
 
 
-// Main filter menu component.
+/**
+ * Renders the advanced filter form and manages its unsubmitted draft state.
+ *
+ * @param {Object} props - Filter menu configuration.
+ * @param {Object} props.filters - Applied filters used to initialize the draft.
+ * @param {string} props.query - Current submitted search query, used for validation.
+ * @param {boolean} props.showSearch - Enables the person option and search-related guidance.
+ * @param {function(Object): void} props.onApply - Receives the validated draft filters.
+ * @param {function(): void} props.onCancel - Called when the user cancels the menu.
+ * @param {boolean} [props.library=false] - Uses library-specific sort labels and guidance.
+ * @returns {React.JSX.Element} Filter form with option controls and action buttons.
+ */
 export default function FilterMenu({
     filters,
     query,
@@ -267,7 +320,13 @@ export default function FilterMenu({
     const [keywordReset, setKeywordReset] = useState(0);
 
 
-    // Update an individual draft filter.
+    /**
+     * Updates one draft filter and clears the current validation error.
+     *
+     * @param {string} key - Name of the draft filter property to update.
+     * @param {*} value - Replacement value for the specified property.
+     * @returns {void}
+     */
     function update(key, value) {
         setError('');
 
@@ -357,8 +416,15 @@ export default function FilterMenu({
     );
 
 
-    // Retain previously selected IDs even if they are not
-    // present in the currently available options.
+    /**
+     * Retains previously selected IDs even if they are not present in the
+     * currently available options by adding placeholder entries.
+     *
+     * @param {Array<{id: (string|number), label: string}>} list - Available options.
+     * @param {Array<string|number>} [selected=[]] - Previously selected IDs.
+     * @returns {Array<{id: (string|number), label: string}>} A new array containing
+     *     the original options and placeholders for missing selections.
+     */
     const retainSelected = (list, selected = []) => [
         ...list,
         ...selected
@@ -370,7 +436,13 @@ export default function FilterMenu({
     ];
 
 
-    // Validate and apply the draft filters.
+    /**
+     * Validates the draft against the current query and applies it if valid.
+     * Prevents native form submission and displays any validation error.
+     *
+     * @param {React.FormEvent<HTMLFormElement>} event - Form submission event.
+     * @returns {void}
+     */
     function submit(event) {
         event.preventDefault();
 
