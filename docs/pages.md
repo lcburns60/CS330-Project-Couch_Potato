@@ -8,7 +8,7 @@ This is the "home" page that showcases some things that the user might want to w
 This page has a form for logging in, or creating an account if they're new.
 
 ## `/profile/username-here`
-This is the profile for the user called `username-here`. It includes things such as their library, reviews they have posted, and suchlike. If a user happens to be looking at thier own profile, it contains controls for editing their profile info. Note that this is not the "account" page, that is for editing preferences and passwords.
+This is the profile for the user called `username-here`. It includes things such as their library, reviews they have posted, and suchlike. If a user happens to be looking at their own profile, it contains controls for editing their profile info. Note that this is not the "account" page, that is for editing preferences and passwords.
 
 ## `/profile/username-here/library`
 This is the "library" of the user `username-here`. It contains their favorates/bookmarks/saves.
@@ -19,8 +19,8 @@ This is a list of all reviews from the user `username-here`. This information is
 ## `/account`
 This page contains controls for user preferences and account management.
 
-## `/search?q=search+term`
-This is the search results for the query "search term". If no query string is provided, the URL would instead be `/search`.
+## `/search`
+ This page lets users search, filter, and sort movie and TV titles.
 
 ## `/shows`
 This page displays shows. Functionally, it is very similar to `/`, `/search`, `/movies/`.
