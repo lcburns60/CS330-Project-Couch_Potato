@@ -1,3 +1,55 @@
+/**
+ * @file Imports streaming subscription plan prices from SubscriptionGauge.
+ *
+ * Downloads the SubscriptionGauge plain-text feed and matches streaming-video
+ * services to SG provider IDs already stored in provider_id_map. Parses monthly
+ * and annual USD prices, calculates monthly equivalents, and preserves price
+ * verification information, source URLs, and original plan text.
+ *
+ * Requires the provider mapping to be imported first. Validates the complete
+ * set of matched services and generated price records before loading batches
+ * of up to 250 records into sg_plan_prices_staging. Replaces sg_plan_prices
+ * using a single MySQL RENAME TABLE statement only after all inserts succeed.
+ * The previous live table becomes the staging table.
+ *
+ * Uses the backend environment configuration and a CA-verified MySQL pool.
+ * Logs import statistics, reports failures, and closes database resources.
+ *
+ * @example
+ * node scripts/importSubscriptionGaugePrices.js
+ */
+
+/**
+ * Parsed streaming-video service from the SubscriptionGauge feed.
+ *
+ * @typedef {Object} FeedService
+ * @property {string} serviceName - Service name as written in the feed.
+ * @property {string} sourceUrl - External pricing source URL.
+ * @property {string} serviceUrl - SubscriptionGauge service page URL.
+ * @property {("checked"|"pending")} verificationStatus - Price verification status.
+ * @property {?string} checkedDate - UTC date of the last check, if available.
+ * @property {string[]} planSegments - Individual plan descriptions and prices.
+ */
+
+/**
+ * Normalized subscription plan and billing option.
+ *
+ * @typedef {Object} PlanPrice
+ * @property {number} sgServiceId - SubscriptionGauge provider ID.
+ * @property {string} serviceName - Provider name from provider_id_map.
+ * @property {string} planName - Subscription plan name.
+ * @property {string} price - USD price formatted to two decimal places.
+ * @property {string} currency - Currency code, always USD in this importer.
+ * @property {("month"|"year")} billingIntervalUnit - Billing interval.
+ * @property {string} monthlyEquivalent - Monthly cost formatted to four decimal places.
+ * @property {("checked"|"pending")} verificationStatus - Price verification status.
+ * @property {?string} checkedDate - Last price verification date, if available.
+ * @property {string} [datasetUpdated] - Dataset date, attached before insertion.
+ * @property {string} sourceUrl - External pricing source URL.
+ * @property {string} serviceUrl - SubscriptionGauge service page URL.
+ * @property {string} rawPlanText - Original plan segment from the feed.
+ */
+
 import "../config/env.js";
 import {readFile} from "node:fs/promises";
 import {dirname, resolve} from "node:path";
@@ -45,6 +97,16 @@ const pool = mysql.createPool({
 // SQL table creation
 // --------------------------------------------------
 
+/**
+ * Builds the SQL statement for a subscription plan price table.
+ *
+ * The schema stores prices, billing intervals, monthly equivalents, source
+ * metadata, and verification status, with a unique key per service, plan,
+ * and billing interval.
+ *
+ * @param {string} tableName - Trusted internal table name, interpolated into SQL.
+ * @returns {string} CREATE TABLE IF NOT EXISTS statement.
+ */
 function createTableSQL(tableName) {
     return `
     CREATE TABLE IF NOT EXISTS ${tableName} (
@@ -93,12 +155,25 @@ function createTableSQL(tableName) {
 // General helpers
 // --------------------------------------------------
 
+/**
+ * Normalizes a service name for case- and punctuation-insensitive matching.
+ *
+ * @param {string} name - Service name to normalize.
+ * @returns {string} Lowercase name containing only ASCII letters and digits.
+ */
 function normalizeName(name) {
     return String(name)
         .toLowerCase()
         .replace(/[^a-z0-9]/g, "");
 }
 
+/**
+ * Converts a parseable date string into a UTC MySQL DATE value.
+ *
+ * @param {string} dateText - Date text from the feed.
+ * @returns {string} Date formatted as YYYY-MM-DD.
+ * @throws {Error} If the date cannot be parsed.
+ */
 function toMySQLDate(dateText) {
     const date = new Date(dateText);
 
@@ -109,6 +184,13 @@ function toMySQLDate(dateText) {
     return date.toISOString().slice(0, 10);
 }
 
+/**
+ * Validates a SubscriptionGauge service identifier.
+ *
+ * @param {string|number} value - Service ID from the database.
+ * @returns {number} Positive, safe integer identifier.
+ * @throws {Error} If the converted ID is not a positive, safe integer.
+ */
 function parsePositiveId(value) {
     const id = Number(value);
 
@@ -123,6 +205,16 @@ function parsePositiveId(value) {
 // Get SG service IDs from provider_id_map
 // --------------------------------------------------
 
+/**
+ * Loads distinct SubscriptionGauge providers from provider_id_map.
+ *
+ * Indexes providers by normalized service name. Ensures each service ID has
+ * a consistent name and each normalized name identifies only one service ID.
+ *
+ * @param {import("mysql2/promise").PoolConnection} connection - Active database connection.
+ * @returns {Promise<Map<string, {id: number, name: string}>>} Providers keyed by normalized name.
+ * @throws {Error} If no SG services exist, mappings conflict, or the query fails.
+ */
 async function getSGServices(connection) {
     const [rows] = await connection.execute(`
     SELECT DISTINCT
@@ -174,6 +266,19 @@ async function getSGServices(connection) {
 // Parse SubscriptionGauge feed
 // --------------------------------------------------
 
+/**
+ * Extracts streaming-video services and metadata from the plain-text feed.
+ *
+ * Reads the dataset update date, service names, source and service URLs,
+ * verification status, optional checked date, and semicolon-separated plan
+ * segments. Other service categories are ignored.
+ *
+ * @param {string} content - Complete SubscriptionGauge feed text.
+ * @returns {{datasetUpdated: string, services: Map<string, FeedService>}}
+ *     Dataset date and parsed services keyed by normalized name.
+ * @throws {Error} If required feed structure or metadata is missing,
+ *     duplicate normalized names occur, or no streaming-video services exist.
+ */
 function parseFeed(content) {
     const datasetMatch = content.match(/^Last updated:\s*(\d{4}-\d{2}-\d{2})/m);
 
@@ -276,6 +381,21 @@ function parseFeed(content) {
 // Parse individual plans and prices
 // --------------------------------------------------
 
+/**
+ * Converts a plan segment into one price record per supported billing option.
+ *
+ * Recognizes USD prices per month or year, extracts the plan name, and
+ * calculates the monthly equivalent (annual amount divided by 12).
+ * Preserves verification and source metadata and the original segment.
+ * Prices and monthly equivalents are formatted as decimal strings.
+ *
+ * @param {FeedService} service - Parsed service and verification metadata.
+ * @param {string} rawPlanText - Original plan segment from the feed.
+ * @param {{id: number, name: string}} sgService - Matched database provider.
+ * @returns {PlanPrice[]} Parsed price records, before the dataset date is attached.
+ * @throws {Error} If no supported price is found, a plan name is invalid,
+ *     or a price is not finite and nonnegative.
+ */
 function parsePlanPrices(service, rawPlanText, sgService) {
     const priceRegex = /\$\s*([\d,]+(?:\.\d{1,2})?)\s*\/\s*(mo|month|yr|year)\b/gi;
 
@@ -330,6 +450,17 @@ function parsePlanPrices(service, rawPlanText, sgService) {
 // Batched database insertion
 // --------------------------------------------------
 
+/**
+ * Inserts a batch of validated plan price records into the staging table.
+ *
+ * Uses parameterized SQL for row values. Each row must include the dataset
+ * update date; an empty batch does not issue a database query.
+ *
+ * @param {import("mysql2/promise").PoolConnection} connection - Active database connection.
+ * @param {PlanPrice[]} rows - Plan price records with datasetUpdated populated.
+ * @returns {Promise<void>} Resolves after insertion, or immediately for an empty batch.
+ * @throws {Error} If the database insertion fails.
+ */
 async function insertBatch(connection, rows) {
     if (rows.length === 0) return;
 
@@ -378,6 +509,18 @@ async function insertBatch(connection, rows) {
 // Main import
 // --------------------------------------------------
 
+/**
+ * Downloads, validates, stages, and publishes subscription plan prices.
+ *
+ * Downloads the feed with a 30-second timeout, requires every mapped SG
+ * service to have a matching feed entry, and generates all price records
+ * before loading staging. Clears only the staging table and inserts records
+ * in batches. Swaps staging and live tables in one statement after insertion
+ * succeeds, reports counts, and closes database resources.
+ *
+ * @returns {Promise<void>} Resolves after import and resource cleanup complete.
+ * @throws {Error} If download, validation, matching, or a database operation fails.
+ */
 async function importPrices() {
     let connection;
 
