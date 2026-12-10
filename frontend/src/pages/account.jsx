@@ -1,3 +1,10 @@
+/**
+ * account.jsx
+ *
+ * Account settings page. Displays the registered email and lets users change
+ * their username or password, clear personal data, or delete their account.
+ */
+
 import {useState} from "react";
 import {Link} from "react-router-dom";
 import {useAuth} from "../context/AuthContext.jsx";
@@ -14,6 +21,7 @@ function clearLegacyProfile(userId) {
     }
 }
 
+// Render account settings and manage account update state.
 export default function AccountPage() {
     const {user, changeUsername, deleteAccount} = useAuth();
     const [username, setUsername] = useState("");
@@ -30,6 +38,7 @@ export default function AccountPage() {
     const profilePath = `/profile/${encodeURIComponent(user?.username ?? "")}`;
     const navigate = useNavigate();
 
+    // Validate and save a new username, reporting conflicts or other errors.
     async function saveUsername(event) {
         event.preventDefault();
         const next = username.trim();
@@ -51,6 +60,7 @@ export default function AccountPage() {
         }
     }
 
+    // Validate the new password and submit the password change.
     async function savePassword(event) {
         event.preventDefault();
         setPasswordError("");
@@ -78,6 +88,7 @@ export default function AccountPage() {
         }
     }
 
+    // Confirm and request personal data deletion or full account deletion.
     async function destroy(removeAccount) {
         setDangerError("");
         if (!password) {
