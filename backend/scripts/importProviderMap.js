@@ -1,3 +1,21 @@
+/**
+ * @file Imports the normalized provider ID mapping CSV into MySQL.
+ *
+ * Maps TMDB providers to SubscriptionGauge (SG) and Watchmode (WM) provider
+ * identifiers, retaining optional Watchmode host information, relationship
+ * types, confidence values, and notes. Reads data/provider_id_map_normalized.csv
+ * and validates required columns, identifiers, and mapping consistency before
+ * connecting to the database.
+ *
+ * Creates provider_id_map if necessary, then replaces its contents within a
+ * transaction. Failed replacement operations are rolled back. The script uses
+ * the backend environment configuration and a CA-verified MySQL connection,
+ * reports import counts, and closes its database resources.
+ *
+ * @example
+ * node scripts/importProviderMap.js
+ */
+
 import "../config/env.js";
 import {readFile} from "node:fs/promises";
 import {resolve, dirname} from "node:path";
@@ -78,6 +96,15 @@ const INSERT_SQL = `
 // Validation helpers
 // --------------------------------------------------
 
+/**
+ * Converts a required CSV identifier to a positive, safe integer.
+ *
+ * @param {string} value - Identifier from the CSV record.
+ * @param {string} fieldName - Column name used in validation errors.
+ * @param {number} rowNumber - Reported CSV row number.
+ * @returns {number} Validated identifier.
+ * @throws {Error} If the value is not a positive, safe integer.
+ */
 function requiredId(value, fieldName, rowNumber) {
     const id = Number(value);
 
@@ -88,6 +115,15 @@ function requiredId(value, fieldName, rowNumber) {
     return id;
 }
 
+/**
+ * Converts an optional CSV identifier, preserving missing values as null.
+ *
+ * @param {string|null|undefined} value - Optional identifier from the CSV record.
+ * @param {string} fieldName - Column name used in validation errors.
+ * @param {number} rowNumber - Reported CSV row number.
+ * @returns {?number} Validated identifier, or null if the value is absent or blank.
+ * @throws {Error} If a nonblank value is not a positive, safe integer.
+ */
 function optionalId(value, fieldName, rowNumber) {
     if (value === undefined || value === null || value.trim() === "") {
         return null;
@@ -96,6 +132,15 @@ function optionalId(value, fieldName, rowNumber) {
     return requiredId(value, fieldName, rowNumber);
 }
 
+/**
+ * Validates and trims a required CSV text field.
+ *
+ * @param {string|undefined} value - Text from the CSV record.
+ * @param {string} fieldName - Column name used in validation errors.
+ * @param {number} rowNumber - Reported CSV row number.
+ * @returns {string} Nonempty, trimmed text.
+ * @throws {Error} If the value is missing or blank.
+ */
 function requiredText(value, fieldName, rowNumber) {
     if (!value || value.trim() === "") {
         throw new Error(`Missing ${fieldName} on CSV row ${rowNumber}`);
@@ -108,6 +153,16 @@ function requiredText(value, fieldName, rowNumber) {
 // Read and validate CSV
 // --------------------------------------------------
 
+/**
+ * Reads, validates, and converts the provider mapping CSV into SQL rows.
+ *
+ * Checks required columns, supported source systems, required field values,
+ * unique composite mapping keys, and consistent names for each TMDB provider
+ * ID. Returns values in the order expected by INSERT_SQL.
+ *
+ * @returns {Promise<Array<Array<string|number|null>>>} Validated SQL parameter rows.
+ * @throws {Error} If reading, parsing, or validating the CSV fails.
+ */
 async function loadCsv() {
     const csvText = await readFile(CSV_PATH, "utf8");
 
@@ -223,6 +278,17 @@ async function loadCsv() {
 // Import CSV into MySQL
 // --------------------------------------------------
 
+/**
+ * Replaces the provider ID mapping table with validated CSV records.
+ *
+ * Validates the CSV and required database environment variables, creates a
+ * CA-verified MySQL pool, and ensures the target table exists. Deletes existing
+ * records and inserts the new records within one transaction. Rolls back an
+ * active transaction on failure and releases the connection and pool.
+ *
+ * @returns {Promise<void>} Resolves after the import and resource cleanup complete.
+ * @throws {Error} If validation, database access, or the import fails.
+ */
 async function importProviderMap() {
     const rows = await loadCsv();
 
