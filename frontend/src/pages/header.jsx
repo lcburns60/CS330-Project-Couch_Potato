@@ -1,3 +1,11 @@
+/**
+ * header.jsx
+ *
+ * Shared navigation header for the application. Lets users access Home,
+ * Profile, Library, Search, and account settings, or sign out. Displays
+ * the current profile image with a default fallback.
+ */
+
 import {useEffect, useState} from "react";
 import {Link} from "react-router-dom";
 
@@ -10,6 +18,7 @@ import "./header.css";
 
 const DEFAULT_AVATAR = "/img/bobbyhill.jpg";
 
+// Render navigation and keep the displayed avatar in sync with the user.
 export default function PageHeader() {
     const {user, logout} = useAuth();
 
@@ -27,6 +36,7 @@ export default function PageHeader() {
 
         if (!user?.id) return;
 
+        // Fetch the current profile image, cancelling any previous request.
         async function loadAvatar() {
             controller?.abort();
             controller = new AbortController();
