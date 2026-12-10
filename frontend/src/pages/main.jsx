@@ -1,7 +1,15 @@
+/**
+ * main.jsx
+ *
+ * Public landing page for Couch Potato. Introduces the application and
+ * directs visitors to the login or signup page.
+ */
+
 import {useNavigate} from "react-router-dom";
 import CouchPotatoLogo from "../components/CouchPotatoLogo";
 import styles from "./main.module.css";
 
+// Render the application branding and authentication navigation.
 export default function MainPage() {
     const navigate = useNavigate();
 

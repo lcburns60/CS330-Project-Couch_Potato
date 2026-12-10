@@ -1,3 +1,10 @@
+/**
+ * login.jsx
+ *
+ * Login page. Lets existing users sign in with a username and password
+ * or navigate to the signup page. Passkey login is a placeholder.
+ */
+
 import axios from "axios";
 import {React, useState} from "react";
 import {useLocation, useNavigate} from "react-router-dom";
@@ -8,6 +15,7 @@ import {useAuth} from "../context/AuthContext";
 
 import "./login.css";
 
+// Render the login form and manage authentication feedback.
 export default function LoginPage({setAuthenticated}) {
     const {login} = useAuth();
     const navigate = useNavigate();
@@ -17,6 +25,7 @@ export default function LoginPage({setAuthenticated}) {
     const [error, setError] = useState("");
     const [submitting, setSubmitting] = useState(false);
 
+    // Authenticate the user and redirect to the requested page or Home.
     async function handleLogin(event) {
         event.preventDefault();
         setError("");

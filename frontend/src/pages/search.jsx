@@ -1,3 +1,11 @@
+/**
+ * search.jsx
+ *
+ * Search page. Lets users search, filter, and sort movie and TV titles.
+ * Displays recently viewed titles for signed-in users and weekly trending
+ * titles under Top Searches when discovery results are not active.
+ */
+
 import { useState } from 'react';
 
 import DiscoveryPanel from '../components/DiscoveryPanel';
@@ -15,6 +23,7 @@ const LANDING = [
     { title: 'Top Searches', path: 'trending/all/week' }
 ];
 
+// Render discovery controls, search results, and default title sections.
 export default function SearchPage() {
     const discovery = useDiscovery();
     const { sections, errors } = useLandingSections(LANDING);

@@ -1,3 +1,11 @@
+/**
+ * movietv.jsx
+ *
+ * Movie and TV details page. Lets users view title information, cast, ratings,
+ * watch options and prices, and reviews; manage favorites and watchlist entries;
+ * and navigate to the review form. Records viewed titles for signed-in users.
+ */
+
 import React, {useEffect, useState} from "react";
 import {Link, useLocation, useParams, useNavigate, useSearchParams} from "react-router-dom";
 
@@ -14,6 +22,7 @@ import "./movietv.css";
 // TMDB image base URL
 const IMG_BASE_URL = "https://image.tmdb.org/t/p/w500";
 
+// Load and render the selected title, reviews, pricing, and saved-list controls.
 export default function MovieTv() {
     const {user} = useAuth();
     const userId = user?.id;
@@ -59,6 +68,7 @@ export default function MovieTv() {
         // Prevent updating state after component unmounts
         let cancelled = false;
 
+        // Fetch title details and record the view for an authenticated user.
         const fetchMedia = async () => {
             setLoading(true);
             setError("");
@@ -151,6 +161,7 @@ export default function MovieTv() {
         ...(media?.poster_path && {poster: `${IMG_BASE_URL}${media.poster_path}`})
     });
 
+    // Validate and add an inline review to local state without saving it to the API.
     function submitReview(event) {
         event.preventDefault();
 

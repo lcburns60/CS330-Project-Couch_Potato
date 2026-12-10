@@ -1,3 +1,11 @@
+/**
+ * profile.jsx
+ *
+ * Personal profile page. Lets users view and edit their bio, upload or remove
+ * their profile image, view or delete their reviews, and access their library
+ * and account settings.
+ */
+
 import {useEffect, useState} from "react";
 import {useNavigate} from "react-router-dom";
 
@@ -56,11 +64,15 @@ async function prepareAvatar(file) {
     }
 }
 
+// Return a valid JPEG data URL or the default profile image.
 function avatarSource(value) {
+// Check that the value matches the format of a Base64-encoded JPEG data URL.
+return typeof value === "string" && /^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(value)
     return typeof value === "string" && /^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(value)
         ? value : DEFAULT_AVATAR;
 }
 
+// Load and render the current user's profile and reviews.
 export default function ProfilePage() {
     const {user} = useAuth();
     const navigate = useNavigate();
@@ -122,12 +134,14 @@ export default function ProfilePage() {
     // Show four reviews unless See All is selected
     const visibleReviews = showAllReviews ? reviews : reviews.slice(0, 4);
 
+    // Copy the saved bio into an editable draft.
     function startEdit() {
         setBioDraft(profile.bio || "");
         setProfileError("");
         setEditing(true);
     }
 
+    // Save the bio through the account API and exit edit mode.
     async function saveBio() {
         setBusy(true);
         setProfileError("");
@@ -142,6 +156,7 @@ export default function ProfilePage() {
         }
     }
 
+    // Prepare and upload an image, then notify the header of the change.
     async function uploadAvatar(event) {
         const file = event.target.files?.[0];
         event.target.value = "";
@@ -161,6 +176,7 @@ export default function ProfilePage() {
         }
     }
 
+    // Remove the saved image and notify the header to refresh.
     async function removeAvatar() {
         setBusy(true);
         setProfileError("");

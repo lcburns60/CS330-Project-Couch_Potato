@@ -1,3 +1,10 @@
+/**
+ * signup.jsx
+ *
+ * Signup page. Lets new users register with an email, username, and password,
+ * or navigate to Login if they already have an account.
+ */
+
 import {useState} from "react";
 import {useNavigate} from "react-router-dom";
 
@@ -6,12 +13,15 @@ import {FormField} from "../components/FormField";
 
 import "./login.css";
 
+// Render the registration form and manage submission feedback.
 export default function SignUpPage() {
     const [form, setForm] = useState({email: "", username: "", password: ""});
     const [error, setError] = useState("");
     const navigate = useNavigate();
+    // Create a change handler for a registration field.
     const update = (key) => (event) => setForm({...form, [key]: event.target.value});
     const [submitting, setSubmitting] = useState(false);
+    // Register the user, prevent duplicate submissions, and redirect to Login.
     async function submit(event) {
         event.preventDefault();
 

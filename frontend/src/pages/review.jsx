@@ -1,3 +1,10 @@
+/**
+ * review.jsx
+ *
+ * Review submission page. Lets users rate a movie or TV show, write a review,
+ * enter optional tags and a viewing date, flag spoilers, and submit the review.
+ */
+
 import {useState} from "react";
 import {useSearchParams} from "react-router-dom";
 
@@ -7,6 +14,7 @@ import {saveReview} from "../utils/reviews";
 
 import "./review.css";
 
+// Render the review form for the title identified in the URL.
 export default function ReviewPage() {
     const [params] = useSearchParams();
     const showTitle = params.get("title") || "Title of the Show";
@@ -25,11 +33,13 @@ export default function ReviewPage() {
         specifyDate: false
     });
     const [saved, setSaved] = useState(false);
+    // Create a change handler for a text, date, or checkbox field.
     const update = (key) => (event) =>
         setForm({
             ...form,
             [key]: event.target.type === "checkbox" ? event.target.checked : event.target.value
         });
+    // Validate the star rating and send the review through the review API.
     async function handleSubmit(event) {
         event.preventDefault();
         if (submitting) return;
