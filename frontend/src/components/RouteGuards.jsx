@@ -1,3 +1,19 @@
+/**
+ * RouteGuards.jsx
+ *
+ * Provides authentication-based route guards for the application.
+ * Uses AuthContext to determine whether users should be granted
+ * access to a route or be redirected to login.
+ *
+ * Public components:
+ *   RequireAuth             - Restricts routes to authenticated users.
+ *   RedirectIfAuthenticated - Redirects authenticated users away from
+ *                             login and registration pages.
+ *
+ * Both components display a loading message while session
+ * authentication is being verified.
+ */
+
 import {Navigate, Outlet, useLocation} from "react-router-dom";
 
 import {useAuth} from "../context/AuthContext";
