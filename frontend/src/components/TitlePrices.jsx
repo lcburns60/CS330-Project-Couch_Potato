@@ -1,15 +1,44 @@
+/**
+ * TitlePrices.jsx
+ *
+ * Displays the "Where to watch" section for a movie or television show.
+ * Retrieves provider and pricing data through the frontend title pricing API.
+ *
+ * Filters out offers without known, nonnegative prices, consolidates provider
+ * aliases where appropriate, and removes duplicate offers. Groups subscription,
+ * rental, purchase, and bundle prices into provider cards, combining monthly
+ * and annual billing options for matching SubscriptionGauge plans.
+ *
+ * Handles loading, errors, empty results, and unavailable provider logos.
+ * Preserves uncertainty about TV rental and purchase pricing scope rather
+ * than presenting an unconfirmed price as the cost of an entire series.
+ *
+ * Data sources: TMDB (provider logos and availability), SubscriptionGauge (SG),
+ * and Watchmode (pricing), as supplied by /api/titlePrices.js which calls the backend
+ * titlePrices.js endpoint.
+ * Public component: TitlePrices.
+ */
+
 import {Fragment, useEffect, useMemo, useState} from "react";
 
 import {getTitlePrices} from "../api/titlePrices.js";
 
 import "./TitlePrices.css";
 
+// Defines the display order for supported offer categories.
 const OFFER_TYPES = [
     {type: "sub", label: "Subscriptions"},
     {type: "rent", label: "Rent"},
     {type: "buy", label: "Buy"}
 ];
 
+/**
+ * Determines whether an offer has an explicitly known, usable price.
+ * Rejects missing, non-finite, and negative prices while accepting zero.
+ *
+ * @param {Object|null|undefined} option - Pricing offer to evaluate.
+ * @returns {boolean} Whether the offer satisfies the price checks.
+ */
 function hasKnownPrice(option) {
     return (
         option?.priceStatus === "known" &&
@@ -20,6 +49,14 @@ function hasKnownPrice(option) {
     );
 }
 
+/**
+ * Formats a known price using US English currency formatting.
+ * Defaults to USD when no currency is supplied and falls back to a
+ * two-decimal amount followed by the currency code if formatting fails.
+ *
+ * @param {Object} option - Offer containing a valid price and optional currency.
+ * @returns {string} Formatted price without a billing interval suffix.
+ */
 function displayPrice(option) {
     const currency = option.currency || "USD";
     try {
@@ -32,6 +69,14 @@ function displayPrice(option) {
     }
 }
 
+/**
+ * Builds a serialized identifier from an offer's source, service or provider
+ * ID, plan, billing interval, format, price, and URL, together with its type.
+ * Used to identify duplicate offers and supply React keys.
+ *
+ * @param {Object} option - Pricing offer to identify.
+ * @returns {string} JSON-encoded offer identifier.
+ */
 function optionIdentity(option) {
     return JSON.stringify([
         option.type,
@@ -45,6 +90,17 @@ function optionIdentity(option) {
     ]);
 }
 
+/**
+ * Prepares provider groups for display by discarding unpriced offers. 
+ * Merges aliases when all priced offers for a provider belong to one 
+ * SG subscription service; otherwise groups by TMDB provider ID. 
+ * Removes duplicate offers within each group and sorts
+ * them by offer type and numeric price.
+ *
+ * @param {Object[]|null|undefined} providers - Provider records from the pricing API.
+ * @returns {Object[]} Display groups containing key, providerName, logoUrl,
+ *     and sorted options; an empty array when no priced offers remain.
+ */
 function buildVisibleProviders(providers) {
     const combined = new Map();
 
@@ -101,6 +157,14 @@ function buildVisibleProviders(providers) {
     }));
 }
 
+/**
+ * Identifies SG subscription offers that represent bundles using relationship
+ * and price applicability metadata or the word "bundle" in a service or plan name.
+ * Other offer types and pricing sources are not classified as bundles here.
+ *
+ * @param {Object} option - Pricing offer to classify.
+ * @returns {boolean} Whether the offer is classified as a bundle.
+ */
 function isBundle(option) {
     if (option.type !== "sub" || option.priceSource !== "SG") return false;
     return (
@@ -111,6 +175,14 @@ function isBundle(option) {
     );
 }
 
+/**
+ * Builds a readable plan or digital offer label. Expands generic bundle
+ * labels using the service name when available; otherwise combines the
+ * plan name and format or supplies a default label.
+ *
+ * @param {Object} option - Pricing offer containing descriptive metadata.
+ * @returns {string} Label displayed beside the offer's price.
+ */
 function optionLabel(option) {
     const planName = String(option.planName || "").trim();
     const serviceName = String(option.serviceName || "").trim();
@@ -129,6 +201,20 @@ function optionLabel(option) {
     );
 }
 
+/**
+ * Groups offers from one category into display rows. Monthly and annual SG
+ * subscription prices are combined when their grouping fields match; other
+ * offers are grouped by offer identity.
+ *
+ * Orders prices within each row by billing interval and amount, then sorts
+ * rows by the lowest monthly price when available, or the lowest remaining
+ * price (annual amounts divided by 12 for sorting only). Uses the row label
+ * to break ties. Displayed annual prices remain annual totals.
+ *
+ * @param {Object[]} options - Known-price offers from a single category.
+ * @returns {Object[]} Sorted rows containing key, label, bundle, options,
+ *     and sortPrice properties.
+ */
 function rowsForCategory(options) {
     const rows = new Map();
 
@@ -187,6 +273,15 @@ function rowsForCategory(options) {
         .sort((a, b) => a.sortPrice - b.sortPrice || a.label.localeCompare(b.label));
 }
 
+/**
+ * Displays a provider logo or a fallback initial if the image is missing or
+ * fails to load. Resets the image error state when the logo URL changes.
+ *
+ * @param {Object} props - Component configuration.
+ * @param {string} props.name - Provider name used for alternative text and fallback.
+ * @param {string|null} props.logoUrl - Provider image URL, if available.
+ * @returns {JSX.Element} Provider logo or fallback initial.
+ */
 function ProviderLogo({name, logoUrl}) {
     const [broken, setBroken] = useState(false);
 
@@ -213,6 +308,15 @@ function ProviderLogo({name, logoUrl}) {
     );
 }
 
+/**
+ * Renders a formatted offer price with its monthly or annual billing suffix,
+ * when applicable. Links to the offer in a new tab when its URL begins with
+ * HTTPS; otherwise renders the price as noninteractive text.
+ *
+ * @param {Object} props - Component configuration.
+ * @param {Object} props.option - Known-price offer with optional billing and URL data.
+ * @returns {JSX.Element} Linked price or plain emphasized price text.
+ */
 function PriceAmount({option}) {
     const interval =
         option.billingInterval === "month" ? "/mo" : option.billingInterval === "year" ? "/yr" : "";
@@ -237,6 +341,14 @@ function PriceAmount({option}) {
     );
 }
 
+/**
+ * Displays a plan or offer label alongside one or more formatted prices.
+ * Indicates when any offer in the row has an unconfirmed TV pricing unit.
+ *
+ * @param {Object} props - Component configuration.
+ * @param {Object} props.row - Grouped price row produced by rowsForCategory.
+ * @returns {JSX.Element} List item containing the label and associated prices.
+ */
 function PriceRow({row}) {
     const showScope = row.options.some((option) => option.priceScope === "unspecified_tv_unit");
 
@@ -264,6 +376,15 @@ function PriceRow({row}) {
     );
 }
 
+/**
+ * Renders a named category of price rows, omitting the category when empty.
+ *
+ * @param {Object} props - Component configuration.
+ * @param {string} props.heading - Category heading displayed above the rows.
+ * @param {Object[]} props.rows - Grouped price rows to display.
+ * @param {string} [props.extraClass=""] - Additional CSS class names.
+ * @returns {JSX.Element|null} Category section or null if no rows exist.
+ */
 function PriceCategory({heading, rows, extraClass = ""}) {
     if (rows.length === 0) return null;
     return (
@@ -278,11 +399,23 @@ function PriceCategory({heading, rows, extraClass = ""}) {
     );
 }
 
+/**
+ * Retrieves pricing information for a title and renders its provider cards.
+ * Reloads when the title ID or media type changes and cancels obsolete
+ * requests during effect cleanup. Displays loading, error, or empty-result
+ * messages as appropriate, along with pricing scope notes and attribution.
+ *
+ * @param {Object} props - Component configuration.
+ * @param {number|string} props.tmdbId - Positive integer TMDB title ID (or numeric string).
+ * @param {"movie"|"show"} props.mediaType - Media type accepted by the pricing API.
+ * @returns {JSX.Element} The title's "Where to watch" pricing section.
+ */
 export default function TitlePrices({tmdbId, mediaType}) {
     const [data, setData] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
 
+    // Reset the view and retrieve prices whenever the selected title changes.
     useEffect(() => {
         const controller = new AbortController();
         setLoading(true);
@@ -300,9 +433,11 @@ export default function TitlePrices({tmdbId, mediaType}) {
                 if (!controller.signal.aborted) setLoading(false);
             });
 
+        // Cancel the request on title changes or component unmount.
         return () => controller.abort();
     }, [tmdbId, mediaType]);
 
+    // Rebuild display groups only when the pricing response changes.
     const providers = useMemo(() => buildVisibleProviders(data?.providers), [data]);
 
     return (
@@ -327,6 +462,7 @@ export default function TitlePrices({tmdbId, mediaType}) {
                         const subscriptionRows = rowsForCategory(
                             provider.options.filter((option) => option.type === "sub")
                         );
+                        // Keep standalone plans separate from bundles.
                         const standaloneRows = subscriptionRows.filter((row) => !row.bundle);
                         const bundleRows = subscriptionRows.filter((row) => row.bundle);
                         const rentRows = rowsForCategory(
