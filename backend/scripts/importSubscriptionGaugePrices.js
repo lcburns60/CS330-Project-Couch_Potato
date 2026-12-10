@@ -17,6 +17,8 @@
  *
  * @example
  * node scripts/importSubscriptionGaugePrices.js
+ * last ran 12/9/2026
+ * If this was a long-term project this script would be automated to run daily.
  */
 
 /**
