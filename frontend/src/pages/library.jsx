@@ -1,3 +1,10 @@
+/**
+ * library.jsx
+ *
+ * Personal library page. Lets users browse their favorites and watchlist,
+ * search, filter, and sort saved titles, and load more matching results.
+ */
+
 import {useEffect, useMemo, useRef, useState} from 'react';
 import {useSearchParams} from 'react-router-dom';
 import {useSavedLists, mediaKey} from '../context/MediaListsContext.jsx';
@@ -26,10 +33,12 @@ function useLibraryDetails(entries, enabled) {
         const details = new Array(entries.length);
         let next = 0;
         let failures = 0;
+        // Publish the loaded details, failure count, and loading status.
         function publish(loading) {
             if (!signal.aborted) setState({entries, retry, items: details.filter(Boolean), failures, loading});
         }
         publish(true);
+        // Fetch or reuse cached title details until the shared queue is exhausted.
         async function worker() {
             while (!signal.aborted && next < entries.length) {
                 const index = next++;
@@ -69,6 +78,7 @@ function useLibraryDetails(entries, enabled) {
     };
 }
 
+// Render the selected saved list with local filtering and pagination.
 export default function LibraryPage() {
     const [params, setParams] = useSearchParams();
     const listType = params.get('list') === 'watchlist' ? 'watchlist' : 'favorite';
@@ -89,6 +99,7 @@ export default function LibraryPage() {
         }
     }, [details.items, requestKey]);
     const title = listType === 'favorite' ? 'Favorites' : 'Watchlist';
+    // Switch the active saved list through the URL search parameters.
     function selectList(type) {
         setParams(old => {
             const next = new URLSearchParams(old);
