@@ -370,11 +370,7 @@ The frontend archive does not include repository-level CI workflows or the backe
 
 ### Current maintenance notes
 
-The following observations are based on static inspection of the supplied frontend snapshot:
-
-- The HTML shell references `/favicon.svg`, but no matching file is present in `public/`. Add the intended favicon or remove the unused reference.
 - API clients initialize their base URL with `.replace()` before handling a missing environment variable. Validate the raw value first to produce clearer configuration errors.
-- `login.jsx` imports Axios without using it. The frontend API clients use Fetch; confirm no other consumers need Axios before removing the import and dependency.
 - Azure's explicit navigation fallback exclusions do not include JPG or CSS extensions. Test missing and valid static-asset requests before changing those patterns.
 - The review helper uses its own Fetch implementation rather than `apiRequest()`. Consolidating request conventions is a possible future refactor.
 
